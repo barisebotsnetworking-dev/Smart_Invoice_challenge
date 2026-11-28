@@ -1,3 +1,4 @@
+﻿# Development and test tools. Install requirements.txt and requirements-ocr.txt first (see requirements.txt).
 -r requirements.txt
 pytest==9.2.0
 reportlab==5.1.2

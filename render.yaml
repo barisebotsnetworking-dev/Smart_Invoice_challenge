@@ -1,12 +1,11 @@
-services:
+﻿services:
   - type: web
     name: smartinvoice
     runtime: python
     plan: free
-    # opencv-python and opencv-python-headless both ship cv2/. rapidocr-onnxruntime pulls in the full package,
-    # so: install, remove the full package, then force-reinstall the pinned headless build (same version as
-    # requirements.txt). Order matters: removing opencv-python last would delete the headless files too.
-    buildCommand: pip install -r requirements.txt && pip uninstall -y opencv-python && pip install --force-reinstall --no-deps -r requirements-cv.txt
+    # rapidocr-onnxruntime declares the full opencv-python as a dependency. It is installed with --no-deps so the
+    # full package is never downloaded; opencv-python-headless (pinned in requirements.txt) provides cv2.
+    buildCommand: pip install -r requirements.txt && pip install --no-deps -r requirements-ocr.txt
     startCommand: gunicorn --workers 1 --threads 4 --timeout 120 app:app
     healthCheckPath: /healthz
     envVars:
@@ -14,3 +13,4 @@ services:
       - {key: TRUST_PROXY, value: "1"}
       - {key: EXTRACTION_ENGINE, value: local}
       - {key: SECRET_KEY, generateValue: true}
+

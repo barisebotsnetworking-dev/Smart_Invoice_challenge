@@ -1,2 +1,4 @@
+﻿# Optional Gemini engine (EXTRACTION_ENGINE=gemini). Not needed for the default local engine.
+# Unpinned: never run against the live API (no key); only tested with a mocked client.
 -r requirements.txt
 google-genai
