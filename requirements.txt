@@ -1,0 +1,9 @@
+flask
+gunicorn
+python-dotenv
+pydantic
+pymupdf
+pillow
+rapidocr-onnxruntime
+opencv-python-headless
+numpy
