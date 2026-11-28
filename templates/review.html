@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Review invoice - SmartInvoice{% endblock %}
+{% block content %}
+<script id="state" type="application/json">{{ state | tojson }}</script>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <h2 class="h6">Original</h2>
+      <div id="pages"></div>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div id="verdict" class="verdict-banner mb-2" role="status"></div>
+    <div id="meta" class="small text-muted mb-2"></div>
+    <div id="alert" class="alert alert-danger d-none" role="alert"></div>
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6">Flagged issues</h2>
+      <p class="small text-muted mb-2">Tick "I have checked this" next to every flag, or fix the field. Approve stays disabled until then.</p>
+      <ul id="issues" class="list-unstyled mb-0"></ul>
+    </div></div>
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6">Extracted fields</h2>
+      <div id="fields"></div>
+      <h3 class="h6 mt-3">Line items</h3>
+      <div class="table-responsive"><table class="table table-sm" id="lines">
+        <thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Line total</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="add-line">Add line</button>
+      <div class="form-check mt-3">
+        <input class="form-check-input" type="checkbox" id="f-has_handwritten_notes">
+        <label class="form-check-label" for="f-has_handwritten_notes">Clerk: mark handwritten notes present</label>
+      </div>
+      <p class="small text-muted mb-0">Handwriting is not detected automatically.</p>
+    </div></div>
+    <div class="card mb-5"><div class="card-body">
+      <div id="decision">
+        <div class="mb-2">
+          <label class="form-label" for="reviewer">Your name (required to approve)</label>
+          <input id="reviewer" class="form-control" maxlength="80" autocomplete="name">
+        </div>
+        <div id="override-box" class="mb-2 d-none">
+          <label class="form-label" for="override">Supervisor override note (10 to 500 characters)</label>
+          <textarea id="override" class="form-control" rows="2" maxlength="500"></textarea>
+          <div class="form-text">Simulated: this demo has no sign-in, so the note is not a real authorisation.</div>
+        </div>
+        <button type="button" id="approve-btn" class="btn btn-success" disabled>Approve</button>
+        <button type="button" id="reject-btn" class="btn btn-outline-danger">Reject</button>
+      </div>
+      <div id="audit" class="alert alert-success mt-3 d-none"></div>
+      <p class="small text-muted mt-2 mb-0">Approving records an audit entry. This tool never triggers payment.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='review.js') }}"></script>{% endblock %}

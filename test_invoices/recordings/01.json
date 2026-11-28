@@ -1,0 +1,105 @@
+{
+  "recorded_label": "Recorded extraction (rules evaluated live)",
+  "engine_id": "local-rules-v1+rapidocr-1.4.4+s1200-t0.8-p3",
+  "generated_on": "2026-11-28",
+  "file": "01_clean_digital.pdf",
+  "file_hash": "16852eb1f2e3ffe84155667fdd98a78ffa43c78739c207fb2f5cf5404dd6791f",
+  "source_kind": "digital_pdf",
+  "page_count": 1,
+  "doc_text": "Brightwater Stationery Ltd\nUnit 7, Mill Lane Trading Estate\nLeeds LS11 5AB\nVAT No: GB 246 8101 35\nINVOICE\nInvoice No: INV-5001\nInvoice Date: 18 Nov 2026\nDue Date: 18 Dec 2026\nPO Number: PO-4471\nBill To:\nCity of Northvale Council\nAccounts Payable, Civic Centre\nNorthvale NV1 1AA\nCustomer VAT No: GB 999 8888 77\nDescription\nQty\nUnit Price\nAmount\nA4 Copier Paper, 80gsm (box of 5)\n20\n18.00\n360.00\nRing Binder A4, 4D (pack of 10)\n100\n9.00\n900.00\nSubtotal\n1,260.00\nTotal Due GBP\n1,260.00\nPayment terms: 30 days from invoice date.\nBank: Sort code 20-45-67  Account 12345678\n",
+  "raw_ai_json": {
+    "schema": {
+      "document_category": "invoice",
+      "document_type_label": "INVOICE",
+      "vendor_name": {
+        "value": "Brightwater Stationery Ltd",
+        "raw_text": "Brightwater Stationery Ltd",
+        "readability": "clear",
+        "source_quote": "Brightwater Stationery Ltd"
+      },
+      "vendor_tax_id": {
+        "value": "GB 246 8101 35",
+        "raw_text": "GB 246 8101 35",
+        "readability": "clear",
+        "source_quote": "VAT No: GB 246 8101 35"
+      },
+      "invoice_number": {
+        "value": "INV-5001",
+        "raw_text": "INV-5001",
+        "readability": "clear",
+        "source_quote": "Invoice No: INV-5001  Bill To:"
+      },
+      "po_number": {
+        "value": "PO-4471",
+        "raw_text": "PO-4471",
+        "readability": "clear",
+        "source_quote": "PO Number: PO-4471  Northvale NV1 1AA"
+      },
+      "invoice_date": {
+        "value": "2026-11-18",
+        "raw_text": "18 Nov 2026",
+        "readability": "clear",
+        "source_quote": "Invoice Date: 18 Nov 2026  City of Northvale Council"
+      },
+      "due_date": {
+        "value": "2026-12-18",
+        "raw_text": "18 Dec 2026",
+        "readability": "clear",
+        "source_quote": "Due Date: 18 Dec 2026  Accounts Payable, Civic Centre"
+      },
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "A4 Copier Paper, 80gsm (box of 5)",
+          "quantity": "20",
+          "unit_price": "18.00",
+          "line_total_normalized": "360.00",
+          "line_total_raw": "360.00",
+          "readability": "clear"
+        },
+        {
+          "description": "Ring Binder A4, 4D (pack of 10)",
+          "quantity": "100",
+          "unit_price": "9.00",
+          "line_total_normalized": "900.00",
+          "line_total_raw": "900.00",
+          "readability": "clear"
+        }
+      ],
+      "subtotal": {
+        "normalized": "1260.00",
+        "raw_text": "1,260.00",
+        "readability": "clear",
+        "source_quote": "Subtotal  1,260.00"
+      },
+      "tax_amount": {
+        "normalized": null,
+        "raw_text": null,
+        "readability": "missing",
+        "source_quote": null
+      },
+      "discount_amount": {
+        "normalized": null,
+        "raw_text": null,
+        "readability": "missing",
+        "source_quote": null
+      },
+      "total_amount": {
+        "normalized": "1260.00",
+        "raw_text": "1,260.00",
+        "readability": "clear",
+        "source_quote": "Total Due GBP  1,260.00"
+      },
+      "has_handwritten_notes": false,
+      "document_quality": "high"
+    },
+    "candidates": {},
+    "meta": {
+      "ocr_mean_conf": null,
+      "pages_read": 1,
+      "pages_total": 1,
+      "warnings": []
+    },
+    "engine_id": "local-rules-v1+rapidocr-1.4.4+s1200-t0.8-p3"
+  }
+}

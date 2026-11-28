@@ -1,0 +1,105 @@
+{
+  "recorded_label": "Recorded extraction (rules evaluated live)",
+  "engine_id": "local-rules-v1+rapidocr-1.4.4+s1200-t0.8-p3",
+  "generated_on": "2026-11-28",
+  "file": "05_eu_format.pdf",
+  "file_hash": "4aacd524c5258718fb6905a022f9058d426b5102669eeb934c1456d8ab5a5453",
+  "source_kind": "digital_pdf",
+  "page_count": 1,
+  "doc_text": "Kessler Bauservice GmbH\nIndustriestrasse 12\n70173 Stuttgart\nVAT No: DE 811 234 567\nINVOICE\nInvoice No: INV-2231\nInvoice Date: 18.11.2026\nDue Date: 18.12.2026\nPO Number: PO-7788\nBill To:\nCity of Northvale Council\nAccounts Payable, Civic Centre\nNorthvale NV1 1AA\nCustomer VAT No: GB 999 8888 77\nDescription\nQty\nUnit Price\nAmount\nBeton C25/30, Lieferung\n2\n250,00\n500,00\nBewehrungsstahl B500B\n1\n540,00\n540,00\nSubtotal\n1.140,00\nTotal Due EUR\n1.140,00\nPayment terms: 30 days from invoice date.\nBank: Sort code 20-45-67  Account 12345678\n",
+  "raw_ai_json": {
+    "schema": {
+      "document_category": "invoice",
+      "document_type_label": "INVOICE",
+      "vendor_name": {
+        "value": "Kessler Bauservice GmbH",
+        "raw_text": "Kessler Bauservice GmbH",
+        "readability": "clear",
+        "source_quote": "Kessler Bauservice GmbH"
+      },
+      "vendor_tax_id": {
+        "value": "DE 811 234 567",
+        "raw_text": "DE 811 234 567",
+        "readability": "clear",
+        "source_quote": "VAT No: DE 811 234 567"
+      },
+      "invoice_number": {
+        "value": "INV-2231",
+        "raw_text": "INV-2231",
+        "readability": "clear",
+        "source_quote": "Invoice No: INV-2231  Bill To:"
+      },
+      "po_number": {
+        "value": "PO-7788",
+        "raw_text": "PO-7788",
+        "readability": "clear",
+        "source_quote": "PO Number: PO-7788  Northvale NV1 1AA"
+      },
+      "invoice_date": {
+        "value": "2026-11-18",
+        "raw_text": "18.11.2026",
+        "readability": "clear",
+        "source_quote": "Invoice Date: 18.11.2026  City of Northvale Council"
+      },
+      "due_date": {
+        "value": "2026-12-18",
+        "raw_text": "18.12.2026",
+        "readability": "clear",
+        "source_quote": "Due Date: 18.12.2026  Accounts Payable, Civic Centre"
+      },
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Beton C25/30, Lieferung",
+          "quantity": "2",
+          "unit_price": "250.00",
+          "line_total_normalized": "500.00",
+          "line_total_raw": "500,00",
+          "readability": "clear"
+        },
+        {
+          "description": "Bewehrungsstahl B500B",
+          "quantity": "1",
+          "unit_price": "540.00",
+          "line_total_normalized": "540.00",
+          "line_total_raw": "540,00",
+          "readability": "clear"
+        }
+      ],
+      "subtotal": {
+        "normalized": "1140.00",
+        "raw_text": "1.140,00",
+        "readability": "clear",
+        "source_quote": "Subtotal  1.140,00"
+      },
+      "tax_amount": {
+        "normalized": null,
+        "raw_text": null,
+        "readability": "missing",
+        "source_quote": null
+      },
+      "discount_amount": {
+        "normalized": null,
+        "raw_text": null,
+        "readability": "missing",
+        "source_quote": null
+      },
+      "total_amount": {
+        "normalized": "1140.00",
+        "raw_text": "1.140,00",
+        "readability": "clear",
+        "source_quote": "Total Due EUR  1.140,00"
+      },
+      "has_handwritten_notes": false,
+      "document_quality": "high"
+    },
+    "candidates": {},
+    "meta": {
+      "ocr_mean_conf": null,
+      "pages_read": 1,
+      "pages_total": 1,
+      "warnings": []
+    },
+    "engine_id": "local-rules-v1+rapidocr-1.4.4+s1200-t0.8-p3"
+  }
+}

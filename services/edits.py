@@ -111,6 +111,11 @@ def _money(new, key, e, errors):
         errors[key] = "Use digits with a dot decimal, for example 1140.00 (at most 14 digits)."
         return
     if v == (new[key].get("normalized") or ""):
+        # The clerk can confirm the total as read (typically after TOTAL_COMPETING): same number, flagged as
+        # clerk-checked. raw_text and the quote stay, so grounding keeps checking what the page prints.
+        if key == "total_amount" and v and e.get("confirmed") is True:
+            new[key]["readability"] = "clear"
+            new["_edited"][key] = True
         return
     new[key] = ({"normalized": v, "raw_text": v, "readability": "clear", "source_quote": None} if v else
                 {"normalized": None, "raw_text": None, "readability": "missing", "source_quote": None})

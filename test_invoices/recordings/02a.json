@@ -1,0 +1,105 @@
+{
+  "recorded_label": "Recorded extraction (rules evaluated live)",
+  "engine_id": "local-rules-v1+rapidocr-1.4.4+s1200-t0.8-p3",
+  "generated_on": "2026-11-28",
+  "file": "02a_duplicate_retyped.pdf",
+  "file_hash": "ba6551c9c5e0005b502751a1dd4705639d5a8ebcbb641bdeba36c2172cb4a03c",
+  "source_kind": "digital_pdf",
+  "page_count": 1,
+  "doc_text": "Apex Road Works Ltd\n14 Quarry Road\nNorthvale NV2 4TT\nVAT No: GB 123 4567 89\nINVOICE\nInvoice No: INV-8841\nInvoice Date: 08 Nov 2026\nDue Date: 08 Dec 2026\nPO Number: PO-2210\nBill To:\nCity of Northvale Council\nAccounts Payable, Civic Centre\nNorthvale NV1 1AA\nCustomer VAT No: GB 999 8888 77\nDescription\nQty\nUnit Price\nAmount\nRoad resurfacing, Unit 4\n1\n800.00\n800.00\nTraffic management\n1\n340.00\n340.00\nSubtotal\n1,140.00\nVAT 20%\n228.00\nTotal Due GBP\n1,368.00\nPayment terms: 30 days from invoice date.\nBank: Sort code 20-45-67  Account 12345678\n",
+  "raw_ai_json": {
+    "schema": {
+      "document_category": "invoice",
+      "document_type_label": "INVOICE",
+      "vendor_name": {
+        "value": "Apex Road Works Ltd",
+        "raw_text": "Apex Road Works Ltd",
+        "readability": "clear",
+        "source_quote": "Apex Road Works Ltd"
+      },
+      "vendor_tax_id": {
+        "value": "GB 123 4567 89",
+        "raw_text": "GB 123 4567 89",
+        "readability": "clear",
+        "source_quote": "VAT No: GB 123 4567 89"
+      },
+      "invoice_number": {
+        "value": "INV-8841",
+        "raw_text": "INV-8841",
+        "readability": "clear",
+        "source_quote": "Invoice No: INV-8841  Bill To:"
+      },
+      "po_number": {
+        "value": "PO-2210",
+        "raw_text": "PO-2210",
+        "readability": "clear",
+        "source_quote": "PO Number: PO-2210  Northvale NV1 1AA"
+      },
+      "invoice_date": {
+        "value": "2026-11-08",
+        "raw_text": "08 Nov 2026",
+        "readability": "clear",
+        "source_quote": "Invoice Date: 08 Nov 2026  City of Northvale Council"
+      },
+      "due_date": {
+        "value": "2026-12-08",
+        "raw_text": "08 Dec 2026",
+        "readability": "clear",
+        "source_quote": "Due Date: 08 Dec 2026  Accounts Payable, Civic Centre"
+      },
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Road resurfacing, Unit 4",
+          "quantity": "1",
+          "unit_price": "800.00",
+          "line_total_normalized": "800.00",
+          "line_total_raw": "800.00",
+          "readability": "clear"
+        },
+        {
+          "description": "Traffic management",
+          "quantity": "1",
+          "unit_price": "340.00",
+          "line_total_normalized": "340.00",
+          "line_total_raw": "340.00",
+          "readability": "clear"
+        }
+      ],
+      "subtotal": {
+        "normalized": "1140.00",
+        "raw_text": "1,140.00",
+        "readability": "clear",
+        "source_quote": "Subtotal  1,140.00"
+      },
+      "tax_amount": {
+        "normalized": "228.00",
+        "raw_text": "228.00",
+        "readability": "clear",
+        "source_quote": "VAT 20%  228.00"
+      },
+      "discount_amount": {
+        "normalized": null,
+        "raw_text": null,
+        "readability": "missing",
+        "source_quote": null
+      },
+      "total_amount": {
+        "normalized": "1368.00",
+        "raw_text": "1,368.00",
+        "readability": "clear",
+        "source_quote": "Total Due GBP  1,368.00"
+      },
+      "has_handwritten_notes": false,
+      "document_quality": "high"
+    },
+    "candidates": {},
+    "meta": {
+      "ocr_mean_conf": null,
+      "pages_read": 1,
+      "pages_total": 1,
+      "warnings": []
+    },
+    "engine_id": "local-rules-v1+rapidocr-1.4.4+s1200-t0.8-p3"
+  }
+}

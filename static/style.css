@@ -1,0 +1,18 @@
+.drop-zone { border: 2px dashed #8a94a6; border-radius: .5rem; background: #f8f9fb; }
+.drop-zone.over { background: #e7f0ff; border-color: #0d6efd; }
+.verdict-banner { padding: 1rem 1.25rem; border-radius: .5rem; font-weight: 600; font-size: 1.25rem; color: #fff; }
+.verdict-banner small { display: block; font-weight: 400; font-size: .9rem; }
+.verdict-green { background: #198754; }
+.verdict-amber { background: #b8860b; }
+.verdict-red { background: #b02a37; }
+.badge.verdict-green, .badge.verdict-amber, .badge.verdict-red { color: #fff; }
+.hl-red { outline: 3px solid #b02a37; outline-offset: 1px; }
+.hl-amber { outline: 3px solid #e0a800; outline-offset: 1px; }
+.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { from { background: #fff3cd; } to { background: transparent; } }
+.issue-red { border-left: 4px solid #b02a37; }
+.issue-amber { border-left: 4px solid #e0a800; }
+.issue { padding: .35rem .6rem; margin-bottom: .4rem; background: #fff; }
+.issue .msg { cursor: pointer; }
+.page-img { max-width: 100%; border: 1px solid #ccd; margin-bottom: .5rem; }
+.grounding { font-size: .75rem; }

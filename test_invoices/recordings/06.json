@@ -1,0 +1,105 @@
+{
+  "recorded_label": "Recorded extraction (rules evaluated live)",
+  "engine_id": "local-rules-v1+rapidocr-1.4.4+s1200-t0.8-p3",
+  "generated_on": "2026-11-28",
+  "file": "06_phone_photo.jpg",
+  "file_hash": "b1e4a442f7501a0a4be1b5af51fe255f591cc577ae2531a3c020b4ed6c3f7185",
+  "source_kind": "image",
+  "page_count": 1,
+  "doc_text": "",
+  "raw_ai_json": {
+    "schema": {
+      "document_category": "invoice",
+      "document_type_label": "INVOICE",
+      "vendor_name": {
+        "value": "Harlow Plumbing Supplies Ltd",
+        "raw_text": "HarlowPlumbingSuppliesLtd",
+        "readability": "clear",
+        "source_quote": "HarlowPlumbingSuppliesLtd"
+      },
+      "vendor_tax_id": {
+        "value": null,
+        "raw_text": null,
+        "readability": "missing",
+        "source_quote": null
+      },
+      "invoice_number": {
+        "value": "INV-3307",
+        "raw_text": "INV-3307",
+        "readability": "clear",
+        "source_quote": "Invoice No:INV-3307  BillTo:"
+      },
+      "po_number": {
+        "value": "PO-5120",
+        "raw_text": "PO-5120",
+        "readability": "clear",
+        "source_quote": "PONumber:PO-5120  NorthvaleNV11AA"
+      },
+      "invoice_date": {
+        "value": "2026-11-19",
+        "raw_text": "19Nov2026",
+        "readability": "clear",
+        "source_quote": "InvoiceDate:19Nov2026  Cityof NorthvaleCouncil"
+      },
+      "due_date": {
+        "value": "2026-12-19",
+        "raw_text": "19Dec2026",
+        "readability": "clear",
+        "source_quote": "DueDate:19Dec2026  AccountsPayable,CivicCentre"
+      },
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Copperpipe15mm，3mlength",
+          "quantity": "12",
+          "unit_price": "14.50",
+          "line_total_normalized": "174.00",
+          "line_total_raw": "174.00",
+          "readability": "clear"
+        },
+        {
+          "description": "Compressionfittings(box50)",
+          "quantity": "3",
+          "unit_price": "22.00",
+          "line_total_normalized": "66.00",
+          "line_total_raw": "66.00",
+          "readability": "clear"
+        }
+      ],
+      "subtotal": {
+        "normalized": "240.00",
+        "raw_text": "240.00",
+        "readability": "clear",
+        "source_quote": "Subtotal  240.00"
+      },
+      "tax_amount": {
+        "normalized": null,
+        "raw_text": null,
+        "readability": "missing",
+        "source_quote": null
+      },
+      "discount_amount": {
+        "normalized": null,
+        "raw_text": null,
+        "readability": "missing",
+        "source_quote": null
+      },
+      "total_amount": {
+        "normalized": "288.00",
+        "raw_text": "288.00",
+        "readability": "clear",
+        "source_quote": "TotalDueGBP  288.00"
+      },
+      "has_handwritten_notes": false,
+      "document_quality": "high"
+    },
+    "candidates": {},
+    "meta": {
+      "ocr_mean_conf": 0.9700455084980071,
+      "pages_read": 1,
+      "pages_total": 1,
+      "warnings": []
+    },
+    "engine_id": "local-rules-v1+rapidocr-1.4.4+s1200-t0.8-p3"
+  }
+}

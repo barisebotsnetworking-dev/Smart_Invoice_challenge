@@ -51,6 +51,11 @@ class Config:
 
     MAX_UPLOAD_BYTES = 10 * 1024 * 1024
     MAX_PAGES = 5
+    MAX_CONTENT_LENGTH = 10 * 1024 * 1024 + 64 * 1024  # Flask hard limit; the gate still checks 10 MB exactly
+
+    UPLOAD_RATE_PER_MIN = _int("UPLOAD_RATE_PER_MIN", 10)  # per IP: uploads and sample replays
+    WRITE_RATE_PER_MIN = _int("WRITE_RATE_PER_MIN", 60)    # per IP: every other POST
+    TRUST_PROXY = _int("TRUST_PROXY", 0)                   # 1 behind Render's proxy (ProxyFix, secure cookie)
 
     DATABASE_PATH = os.getenv("DATABASE_PATH") or str(BASE_DIR / "database" / "smartinvoice.db")
     UPLOAD_DIR = os.getenv("UPLOAD_DIR") or str(BASE_DIR / "uploads")
