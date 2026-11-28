@@ -1,3 +1,0 @@
-# Only the headless OpenCV build, same version as requirements.txt. Used by the deploy build command to
-# restore a consistent cv2/ after removing the full opencv-python that rapidocr-onnxruntime pulls in.
-opencv-python-headless==5.1.0.95
