@@ -1,0 +1,42 @@
+{
+  "id": "05",
+  "file": "05_eu_format.pdf",
+  "source": "digital",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Kessler Bauservice GmbH",
+    "vendor_tax_id": "DE 811 234 567",
+    "invoice_number": "INV-2231",
+    "po_number": "PO-7788",
+    "invoice_date": "2026-11-18",
+    "due_date": "2026-12-18",
+    "currency": "EUR",
+    "subtotal": "1140.00",
+    "tax_amount": null,
+    "discount_amount": null,
+    "total_amount": "1140.00"
+  },
+  "line_items": [
+    {
+      "description": "Beton C25/30, Lieferung",
+      "quantity": "2",
+      "unit_price": "250.00",
+      "line_total": "500.00"
+    },
+    {
+      "description": "Bewehrungsstahl B500B",
+      "quantity": "1",
+      "unit_price": "540.00",
+      "line_total": "540.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "AMBER",
+  "expected_codes": [
+    "LINE_SUM_VS_SUBTOTAL"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "European number format; lines sum to 1.040,00 but subtotal and total print 1.140,00.",
+  "generated_on": "2026-11-28"
+}

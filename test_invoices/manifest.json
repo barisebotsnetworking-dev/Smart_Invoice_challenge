@@ -1,0 +1,84 @@
+{
+  "generated_on": "2026-11-28",
+  "invoices": [
+    {
+      "id": "01",
+      "file": "01_clean_digital.pdf",
+      "expected": "01.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "02a",
+      "file": "02a_duplicate_retyped.pdf",
+      "expected": "02a.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "02b",
+      "file": "02b_same_file.pdf",
+      "expected": "02b.expected.json",
+      "prior": [
+        "01"
+      ],
+      "source": "digital"
+    },
+    {
+      "id": "03",
+      "file": "03_lookalike.pdf",
+      "expected": "03.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "04",
+      "file": "04_consecutive.pdf",
+      "expected": "04.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "05",
+      "file": "05_eu_format.pdf",
+      "expected": "05.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "06",
+      "file": "06_phone_photo.jpg",
+      "expected": "06.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "07",
+      "file": "07_handwritten.png",
+      "expected": "07.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "08a",
+      "file": "08a_statement.pdf",
+      "expected": "08a.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "08b",
+      "file": "08b_ambiguous_date.pdf",
+      "expected": "08b.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "09",
+      "file": "09_competing_totals.pdf",
+      "expected": "09.expected.json",
+      "prior": [],
+      "source": "digital"
+    }
+  ]
+}

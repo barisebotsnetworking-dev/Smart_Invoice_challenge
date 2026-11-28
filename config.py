@@ -41,6 +41,14 @@ class Config:
     # Local OCR: RapidOCR max_side_len. 1200 measured at ~270 MB peak; 2000 (library default) ~510 MB.
     OCR_MAX_SIDE_LEN = _int("OCR_MAX_SIDE_LEN", 1200)
 
+    OCR_MAX_PAGES = _int("OCR_MAX_PAGES", 3)
+    OCR_DEADLINE_SECONDS = _int("OCR_DEADLINE_SECONDS", 60)
+    OCR_LOCK_WAIT_SECONDS = _int("OCR_LOCK_WAIT_SECONDS", 20)
+    OCR_CONF_THRESHOLD = float(os.getenv("OCR_CONF_THRESHOLD", "").strip() or 0.80)
+    MAX_RENDER_SIDE_PX = _int("MAX_RENDER_SIDE_PX", 2000)
+    MAX_IMAGE_PIXELS = _int("MAX_IMAGE_PIXELS", 25_000_000)
+    MAX_STORED_FILES = _int("MAX_STORED_FILES", 200)
+
     MAX_UPLOAD_BYTES = 10 * 1024 * 1024
     MAX_PAGES = 5
 

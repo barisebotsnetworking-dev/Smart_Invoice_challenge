@@ -1,0 +1,42 @@
+{
+  "id": "06",
+  "file": "06_phone_photo.jpg",
+  "source": "synthetic_scan",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Harlow Plumbing Supplies Ltd",
+    "vendor_tax_id": null,
+    "invoice_number": "INV-3307",
+    "po_number": "PO-5120",
+    "invoice_date": "2026-11-19",
+    "due_date": "2026-12-19",
+    "currency": "GBP",
+    "subtotal": "240.00",
+    "tax_amount": "48.00",
+    "discount_amount": null,
+    "total_amount": "288.00"
+  },
+  "line_items": [
+    {
+      "description": "Copper pipe 15mm, 3m length",
+      "quantity": "12",
+      "unit_price": "14.50",
+      "line_total": "174.00"
+    },
+    {
+      "description": "Compression fittings (box 50)",
+      "quantity": "3",
+      "unit_price": "22.00",
+      "line_total": "66.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "AMBER",
+  "expected_codes": [
+    "NOT_TEXT_VERIFIABLE"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "SYNTHETIC placeholder photo: PDF page rasterised, tilted 3 degrees, blurred (VAT figure blurred more), JPEG q55. Replace with a real phone photo.",
+  "generated_on": "2026-11-28"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "09",
+  "file": "09_competing_totals.pdf",
+  "source": "digital",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Pennine Haulage Ltd",
+    "vendor_tax_id": "GB 655 3190 28",
+    "invoice_number": "INV-9034",
+    "po_number": "PO-3390",
+    "invoice_date": "2026-11-19",
+    "due_date": "2026-12-19",
+    "currency": null,
+    "subtotal": "920.00",
+    "tax_amount": "184.00",
+    "discount_amount": null,
+    "total_amount": "1104.00"
+  },
+  "line_items": [
+    {
+      "description": "Skip hire, 8 yard",
+      "quantity": "4",
+      "unit_price": "140.00",
+      "line_total": "560.00"
+    },
+    {
+      "description": "Waste disposal",
+      "quantity": "3",
+      "unit_price": "120.00",
+      "line_total": "360.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "AMBER",
+  "expected_codes": [
+    "TOTAL_COMPETING",
+    "TOTAL_MISMATCH"
+  ],
+  "prior": [],
+  "known_hard": true,
+  "notes": "Built to break the tool: 'Amount due' 3,414.00 = invoice total 1,104.00 + balance brought forward 2,310.00. The parser keeps 'Amount due', flags it, and gets total_amount wrong versus this expected value (documented real error).",
+  "generated_on": "2026-11-28"
+}

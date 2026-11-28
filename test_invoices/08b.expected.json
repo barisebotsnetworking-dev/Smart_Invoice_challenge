@@ -1,0 +1,42 @@
+{
+  "id": "08b",
+  "file": "08b_ambiguous_date.pdf",
+  "source": "digital",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Calder Valley Joinery Ltd",
+    "vendor_tax_id": "GB 402 1177 05",
+    "invoice_number": "INV-7050",
+    "po_number": "PO-6001",
+    "invoice_date": null,
+    "due_date": null,
+    "currency": "GBP",
+    "subtotal": "640.00",
+    "tax_amount": null,
+    "discount_amount": null,
+    "total_amount": "640.00"
+  },
+  "line_items": [
+    {
+      "description": "Oak door set, fitted",
+      "quantity": "4",
+      "unit_price": "125.00",
+      "line_total": "500.00"
+    },
+    {
+      "description": "Skirting board, 3m",
+      "quantity": "20",
+      "unit_price": "7.00",
+      "line_total": "140.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "AMBER",
+  "expected_codes": [
+    "DATE_AMBIGUOUS"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "Date printed 12/11/2026: day and month both <= 12 and different, so ambiguous.",
+  "generated_on": "2026-11-28"
+}

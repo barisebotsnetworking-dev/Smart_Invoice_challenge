@@ -1,0 +1,42 @@
+{
+  "id": "08a",
+  "file": "08a_statement.pdf",
+  "source": "digital",
+  "document_category": "statement_or_other",
+  "fields": {
+    "vendor_name": "Meridian Utilities Ltd",
+    "vendor_tax_id": null,
+    "invoice_number": "STM-0042",
+    "po_number": null,
+    "invoice_date": "2026-11-23",
+    "due_date": null,
+    "currency": null,
+    "subtotal": "2120.00",
+    "tax_amount": null,
+    "discount_amount": null,
+    "total_amount": "2120.00"
+  },
+  "line_items": [
+    {
+      "description": "Water charges, quarter 3",
+      "quantity": "1",
+      "unit_price": "1240.00",
+      "line_total": "1240.00"
+    },
+    {
+      "description": "Sewerage charges",
+      "quantity": "1",
+      "unit_price": "880.00",
+      "line_total": "880.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "RED",
+  "expected_codes": [
+    "NOT_AN_INVOICE"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "Supplier statement, not an invoice: RED.",
+  "generated_on": "2026-11-28"
+}

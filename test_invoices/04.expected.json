@@ -1,0 +1,40 @@
+{
+  "id": "04",
+  "file": "04_consecutive.pdf",
+  "source": "digital",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Apex Roadworks Ltd",
+    "vendor_tax_id": "GB 123 4567 89",
+    "invoice_number": "INV-8842",
+    "po_number": "PO-2214",
+    "invoice_date": "2026-11-21",
+    "due_date": "2026-12-21",
+    "currency": "GBP",
+    "subtotal": "760.00",
+    "tax_amount": "152.00",
+    "discount_amount": null,
+    "total_amount": "912.00"
+  },
+  "line_items": [
+    {
+      "description": "Gully cleaning, Zone B",
+      "quantity": "4",
+      "unit_price": "120.00",
+      "line_total": "480.00"
+    },
+    {
+      "description": "Signage replacement",
+      "quantity": "2",
+      "unit_price": "140.00",
+      "line_total": "280.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "GREEN",
+  "expected_codes": [],
+  "prior": [],
+  "known_hard": false,
+  "notes": "Consecutive number, different amount: false-positive guard, must be GREEN.",
+  "generated_on": "2026-11-28"
+}

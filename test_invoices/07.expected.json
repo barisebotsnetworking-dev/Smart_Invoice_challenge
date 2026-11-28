@@ -1,0 +1,43 @@
+{
+  "id": "07",
+  "file": "07_handwritten.png",
+  "source": "synthetic_scan",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Delta Heating Services Ltd",
+    "vendor_tax_id": null,
+    "invoice_number": "INV-6120",
+    "po_number": null,
+    "invoice_date": "2026-11-22",
+    "due_date": "2026-12-06",
+    "currency": "GBP",
+    "subtotal": "800.00",
+    "tax_amount": null,
+    "discount_amount": null,
+    "total_amount": "800.00"
+  },
+  "line_items": [
+    {
+      "description": "Emergency callout",
+      "quantity": "1",
+      "unit_price": "300.00",
+      "line_total": "300.00"
+    },
+    {
+      "description": "Boiler pump unit",
+      "quantity": "2",
+      "unit_price": "250.00",
+      "line_total": "500.00"
+    }
+  ],
+  "has_handwritten_notes": true,
+  "verdict": "AMBER",
+  "expected_codes": [
+    "NOT_TEXT_VERIFIABLE",
+    "PO_MISSING"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "SYNTHETIC placeholder: jittered hand-drawn strokes beside the total as a discount note. Handwriting is never detected automatically (known limit). Replace with a real photo.",
+  "generated_on": "2026-11-28"
+}

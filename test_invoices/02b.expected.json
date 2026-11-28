@@ -1,0 +1,44 @@
+{
+  "id": "02b",
+  "file": "02b_same_file.pdf",
+  "source": "digital",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Brightwater Stationery Ltd",
+    "vendor_tax_id": "GB 246 8101 35",
+    "invoice_number": "INV-5001",
+    "po_number": "PO-4471",
+    "invoice_date": "2026-11-18",
+    "due_date": "2026-12-18",
+    "currency": "GBP",
+    "subtotal": "1260.00",
+    "tax_amount": null,
+    "discount_amount": null,
+    "total_amount": "1260.00"
+  },
+  "line_items": [
+    {
+      "description": "A4 Copier Paper, 80gsm (box of 5)",
+      "quantity": "20",
+      "unit_price": "18.00",
+      "line_total": "360.00"
+    },
+    {
+      "description": "Ring Binder A4, 4D (pack of 10)",
+      "quantity": "100",
+      "unit_price": "9.00",
+      "line_total": "900.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "RED",
+  "expected_codes": [
+    "DUPLICATE_CONFIRMED"
+  ],
+  "prior": [
+    "01"
+  ],
+  "known_hard": false,
+  "notes": "Byte-identical re-upload of 01 (same file hash). Must be RED.",
+  "generated_on": "2026-11-28"
+}
