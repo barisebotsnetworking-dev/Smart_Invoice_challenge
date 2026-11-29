@@ -52,7 +52,7 @@ Each entry: what changed, why, and the evidence.
 ## D6. Never install the full opencv-python (final phase)
 - **Change:** `requirements.txt` no longer lists `rapidocr-onnxruntime`; its other dependencies (pyclipper, PyYAML, shapely, six, tqdm) are pinned instead. `requirements-ocr.txt` holds `rapidocr-onnxruntime==1.4.4` and is installed with `pip install --no-deps`. `render.yaml` builds with `pip install -r requirements.txt && pip install --no-deps -r requirements-ocr.txt`. `requirements-cv.txt` is deleted.
 - **Why:** the earlier build installed the full `opencv-python` and then removed it, which still downloaded it and depended on pip's uninstall order. Skipping it with `--no-deps` never installs it.
-- **Evidence:** a fresh venv built from `requirements-dev.txt` plus `requirements-ocr.txt` (`--no-deps`) listed only `opencv-python-headless==5.1.0.95` in `pip freeze` and passed the full suite: 204 passed. Not run on Render (Linux).
+- **Evidence:** a fresh venv built from `requirements-dev.txt` plus `requirements-ocr.txt` (`--no-deps`) listed only `opencv-python-headless==5.1.0.95` in `pip freeze` and passed the full suite at that point: 204 passed (200 after the optional cloud reader and its tests were removed). Not run on Render (Linux).
 
 ## D7. eval.py and the verification run (final phase)
 - `eval.py` reuses `tools/run_pipeline.py::run_one` (real gate, prepare, extract, grounding, rules). It does not use a cache, so `--no-cache` is accepted and has no further effect.
