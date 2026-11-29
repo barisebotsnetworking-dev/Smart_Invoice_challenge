@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS invoices (
   verdict TEXT CHECK (verdict IN ('RED','AMBER','GREEN')),
   initial_verdict TEXT CHECK (initial_verdict IN ('RED','AMBER','GREEN')),
   initial_issue_ids_json TEXT,
-  model_used TEXT,
+  model_used TEXT, -- engine id (column name kept)
   raw_ai_json TEXT,
   final_values_json TEXT,
   edit_diff_json TEXT,
@@ -41,8 +41,6 @@ CREATE INDEX IF NOT EXISTS ix_inv_session ON invoices(session_id);
 CREATE TABLE IF NOT EXISTS extraction_cache (
   file_hash TEXT NOT NULL, engine_id TEXT NOT NULL, json TEXT NOT NULL, created_at TEXT NOT NULL,
   PRIMARY KEY (file_hash, engine_id));
-CREATE TABLE IF NOT EXISTS daily_usage (day TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS session_usage (session_id TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);
 """
 
 INSERT_COLUMNS = (
@@ -120,11 +118,13 @@ def get_invoice(conn: sqlite3.Connection, invoice_id: str, session_id: str) -> O
 
 
 def update_working(conn: sqlite3.Connection, invoice_id: str, *, values_json: str, verdict: str,
-                   snapshot_json: str, ledger: Dict[str, Optional[str]]) -> None:
-    conn.execute(
+                   snapshot_json: str, ledger: Dict[str, Optional[str]]) -> bool:
+    """Only a pending row can change. False means the row was already decided (or is gone)."""
+    cur = conn.execute(
         "UPDATE invoices SET final_values_json = ?, verdict = ?, validation_snapshot_json = ?, vendor_name = ?, "
-        "vendor_tax_id = ?, invoice_number = ?, invoice_date = ?, total_amount = ?, currency = ? WHERE id = ?",
+        "vendor_tax_id = ?, invoice_number = ?, invoice_date = ?, total_amount = ?, currency = ? WHERE id = ? AND status = 'pending'",
         (values_json, verdict, snapshot_json, *[ledger.get(c) for c in LEDGER_COLUMNS], invoice_id))
+    return cur.rowcount == 1
 
 
 def ledger_rows(conn: sqlite3.Connection, session_id: str) -> List[Dict[str, Any]]:
@@ -185,11 +185,10 @@ def delete_session(conn: sqlite3.Connection, session_id: str) -> Tuple[int, List
                 files.append(r["file_path"])
             files.extend(json.loads(r["preview_paths"] or "[]"))
         n = conn.execute("DELETE FROM invoices WHERE session_id = ?", (session_id,)).rowcount
-        conn.execute("DELETE FROM session_usage WHERE session_id = ?", (session_id,))
     return n, files
 
 
-# ------------------------------------------------------------------ cache and usage
+# ------------------------------------------------------------------ cache
 
 def cache_get(conn: sqlite3.Connection, file_hash: str, engine_id: str) -> Optional[dict]:
     r = conn.execute("SELECT json FROM extraction_cache WHERE file_hash = ? AND engine_id = ?",
@@ -200,17 +199,3 @@ def cache_get(conn: sqlite3.Connection, file_hash: str, engine_id: str) -> Optio
 def cache_put(conn: sqlite3.Connection, file_hash: str, engine_id: str, raw: dict) -> None:
     conn.execute("INSERT OR REPLACE INTO extraction_cache (file_hash, engine_id, json, created_at) VALUES (?,?,?,?)",
                  (file_hash, engine_id, json.dumps(raw), now_iso()))
-
-
-def usage_try_consume(conn: sqlite3.Connection, day: str, session_id: str, daily_cap: int, session_cap: int) -> bool:
-    """Gemini engine only. Increments both counters only if both are below their cap."""
-    with tx(conn):
-        d = conn.execute("SELECT count FROM daily_usage WHERE day = ?", (day,)).fetchone()
-        s = conn.execute("SELECT count FROM session_usage WHERE session_id = ?", (session_id,)).fetchone()
-        if (d["count"] if d else 0) >= daily_cap or (s["count"] if s else 0) >= session_cap:
-            return False
-        conn.execute("INSERT INTO daily_usage (day, count) VALUES (?, 1) "
-                     "ON CONFLICT(day) DO UPDATE SET count = count + 1", (day,))
-        conn.execute("INSERT INTO session_usage (session_id, count) VALUES (?, 1) "
-                     "ON CONFLICT(session_id) DO UPDATE SET count = count + 1", (session_id,))
-    return True

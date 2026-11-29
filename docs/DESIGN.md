@@ -6,9 +6,9 @@ Authoritative inputs: `docs/BRIEF.md` (build brief and challenge text), `docs/re
 
 A clerk uploads a PDF, PNG or JPG. A key-free local pipeline reads it: PyMuPDF text layer for digital PDFs, RapidOCR for images and scanned PDFs, then a deterministic, label-driven parser that fills `InvoiceExtractionSchema`. Pure-Python rules (`validation_service`) and the duplicate engine decide RED, AMBER or GREEN. The extractor never produces a verdict. The clerk reviews, edits, acknowledges flags, and approves or rejects. Every approval writes an audit record. The tool never triggers payment.
 
-Stack (locked once approved): Python 3.12.x only (`rapidocr-onnxruntime` 1.4.4 declares `Requires-Python >=3.6,<3.13`, read from the installed METADATA; Render must therefore be pinned to 3.12, section 3), Flask 3.1 with Jinja2 autoescape, Bootstrap 5 via CDN (`<link>` and `<script>` tags carry `integrity` SRI hashes and `crossorigin="anonymous"`, copied from the official Bootstrap 5.3.x CDN snippet by the implementer), vanilla JS, no build step. PyMuPDF, Pillow, `decimal.Decimal`, sqlite3 (stdlib), pydantic v2, rapidocr-onnxruntime 1.4.4 (opencv-python-headless, numpy), python-dotenv, gunicorn (Linux deploy only), pytest, reportlab (dev only). `google-genai` only in `requirements-gemini.txt`, imported lazily. No Tesseract, no torch, no LLM at runtime by default.
+Stack (locked once approved): Python 3.12.x only (`rapidocr-onnxruntime` 1.4.4 declares `Requires-Python >=3.6,<3.13`, read from the installed METADATA; Render must therefore be pinned to 3.12, section 3), Flask 3.1 with Jinja2 autoescape, Bootstrap 5 via CDN (`<link>` and `<script>` tags carry `integrity` SRI hashes and `crossorigin="anonymous"`, copied from the official Bootstrap 5.3.x CDN snippet by the implementer), vanilla JS, no build step. PyMuPDF, Pillow, `decimal.Decimal`, sqlite3 (stdlib), pydantic v2, rapidocr-onnxruntime 1.4.4 (opencv-python-headless, numpy), python-dotenv, gunicorn (Linux deploy only), pytest, reportlab (dev only). No Tesseract, no torch, no LLM.
 
-The AI in the product is the neural OCR (PP-OCRv4 detection and recognition in ONNX). Digital PDFs are read by deterministic parsing. README must say so and must not claim an LLM.
+The AI in the product is the neural OCR (PP-OCRv4 detection and recognition in ONNX). Digital PDFs are read by deterministic parsing. The README says so.
 
 ## 2. Module map and boundaries
 
@@ -23,7 +23,6 @@ services/local_parser.py    label-driven parser: parse_document(lines, *, ocr, d
 services/ocr.py             lazy RapidOCR singleton + lock; the only module importing rapidocr
 services/extractors/base.py Extractor protocol, PreparedDoc, ExtractionResult, ExtractionError
 services/extractors/local_extractor.py   LocalExtractor
-services/extractors/gemini_extractor.py  GeminiExtractor (optional; lazy google-genai import)
 services/extractors/__init__.py          get_extractor(cfg), LOCAL_ENGINE_ID
 services/document_service.py  file gate, prepare(), previews, grounding, process_upload(), fallback builder
 services/duplicate_service.py brief code verbatim; pure
@@ -33,7 +32,7 @@ eval.py, tools/generate_test_invoices.py, tools/record_samples.py
 templates/base.html, index.html, review.html ; static/app.js, static/review.js, static/style.css
 ```
 
-Dependency direction: `app` -> `document_service`, `validation_service`, `database.db`, `sample_service` -> `extractors` -> `local_parser`, `layout`, `ocr`, `parsers`, `duplicate_service` (only for the pure helper `canon_invoice_no`, used to compare invoice-number candidates in 8.5). `validation_service` imports `parsers` and `duplicate_service`. `duplicate_service` imports only `parsers`. `local_parser` never touches files, DB or clocks. The Gemini extractor is described in section 6.1.
+Dependency direction: `app` -> `document_service`, `validation_service`, `database.db`, `sample_service` -> `extractors` -> `local_parser`, `layout`, `ocr`, `parsers`, `duplicate_service` (only for the pure helper `canon_invoice_no`, used to compare invoice-number candidates in 8.5). `validation_service` imports `parsers` and `duplicate_service`. `duplicate_service` imports only `parsers`. `local_parser` never touches files, DB or clocks.
 
 ## 3. Configuration (extend `config.py`, add to `.env.example`)
 
@@ -66,7 +65,6 @@ services:
     envVars:
       - {key: PYTHON_VERSION, value: 3.12.1}
       - {key: TRUST_PROXY, value: "1"}
-      - {key: EXTRACTION_ENGINE, value: local}
       - {key: SECRET_KEY, generateValue: true}
 ```
 The uninstall-then-force-reinstall order matters: `opencv-python` and `opencv-python-headless` both ship the `cv2/` directory, so uninstalling the full package after the headless one is installed would delete the headless files. `requirements.txt` lists `opencv-python-headless` pinned to the same version as the one `rapidocr-onnxruntime` pulls in, so the force reinstall restores a consistent `cv2/`. Local dev: `python app.py` (Flask server, debug off).
@@ -137,7 +135,7 @@ def process_upload(raw: bytes, session_id: str, cfg, extractor: Extractor, conn,
 `start = time.monotonic()` is taken first; `deadline = start + cfg.OCR_DEADLINE_SECONDS` is passed to the extractor via `PreparedDoc.deadline` (a monotonic float).
 1. `gate` (errors propagate to the route as HTTP errors).
 2. `prepare`. `PrepareError` -> fallback with reason code (no extraction). `TOO_MANY_PAGES` is raised as an HTTP 422 instead.
-3. Cache lookup `extraction_cache(file_hash, engine_id)`; hit -> use (no usage counted). Miss -> for Gemini engines run the cap check and increment (section 6.1), then `extractor.extract(doc)`. A successful result is written to the cache only if `meta.pages_read == meta.pages_total`; a deadline-truncated result is used for this request but never cached, so a retry can read all pages. Local engine does not touch usage counters.
+3. Cache lookup `extraction_cache(file_hash, engine_id)`; hit -> use. Miss -> `extractor.extract(doc)`. A successful result is written to the cache only if `meta.pages_read == meta.pages_total`; a deadline-truncated result is used for this request but never cached, so a retry can read all pages.
 4. `ExtractionError` or any unexpected `Exception` -> fallback (reason = error code, or `ENGINE_ERROR` for unexpected; unexpected is logged with traceback at ERROR).
 5. Parser "nothing found" is detected inside `LocalExtractor` (section 8.12) and raised as `ExtractionError("NOTHING_FOUND")`.
 6. Compute grounding (section 9), run `evaluate` (section 11), save files and row, return id.
@@ -155,19 +153,14 @@ Reason codes and messages shown to the clerk:
 | `OCR_TIMEOUT` | "Reading took too long. Enter the values by hand." |
 | `OCR_BUSY` | "The reader is busy with another invoice. Try again in a minute or enter the values by hand." |
 | `NOTHING_FOUND` | "No invoice fields were recognised. Enter the values by hand." |
-| `ENGINE_CAP` | "The optional AI reader's usage limit was reached. Enter the values by hand." |
 | `ENGINE_ERROR` | "The reader failed unexpectedly. Enter the values by hand." |
 
 All are recoverable (clerk types the values), none is fatal to the request. The HTTP status for these is 201, the same as success; the body carries `"fallback": true` and `fallback_reason`.
 
 File storage: after every insert `document_service.enforce_file_cap(cfg)` deletes the oldest files in `UPLOAD_DIR` (by mtime) until at most `MAX_STORED_FILES` remain (files of SEED rows do not exist). A preview of a deleted file shows "Preview unavailable".
 
-### 6.1 Engine selection and the optional Gemini engine
-`get_extractor(cfg) -> Extractor`: returns `GeminiExtractor` only if `cfg.EXTRACTION_ENGINE == "gemini"`, or `"auto"` and `GEMINI_API_KEY` is non-empty. If the engine is `gemini` but the key is empty or `google-genai` cannot be imported, log WARNING and return `LocalExtractor` (the app must work with an empty `.env`). Any other value of `EXTRACTION_ENGINE` is treated as `local` with a WARNING. The decision is made once in `create_app` and stored on `app.extensions["extractor"]`.
-
-`GeminiExtractor(cfg, client=None)`: `engine_id = f"gemini-{cfg.GEMINI_MODEL}"`; the client is injected for tests, else `genai.Client(api_key=...)` built lazily. Input: the page PNGs from `render_page_rgb` (at most 5) plus a fixed prompt that says "read only, return the schema, never judge validity, null when absent". Call `client.models.generate_content(model, contents=[types.Part.from_bytes(data=png, mime_type="image/png")..., PROMPT], config=GenerateContentConfig(response_mime_type="application/json", response_schema=InvoiceExtractionSchema))` and `InvoiceExtractionSchema.model_validate_json(resp.text)`. `candidates={}`, `meta.ocr_mean_conf=None`. Retry: only on HTTP 429 and 5xx (inspect `exc.code`), at most 3 attempts with sleeps 1 s, 2 s, 4 s between them (the sleep function is injectable for tests). Exhausted retries, any other exception, or a schema parse failure -> `ExtractionError("ENGINE_ERROR")` logged at WARNING. Grounding for Gemini + digital PDF is independent of the engine (the response was not built from the text layer); this is the only independent case.
-
-Caps: `process_upload` checks them after a cache miss and before `extract`, only when `extractor.engine_id.startswith("gemini")`. `db.usage_try_consume(conn, day, session_id, daily_cap, session_cap) -> bool` runs in one `BEGIN IMMEDIATE` transaction, increments `daily_usage(day)` and `session_usage(session_id)` only if both are below `DAILY_LIVE_CAP` / `SESSION_LIVE_CAP`, and returns `False` otherwise -> fallback `ENGINE_CAP`. A failed call after consumption still counts (conservative). Status: UNVERIFIED against the live API; tested with a mocked client only.
+### 6.1 Engine
+`get_extractor(cfg) -> Extractor` returns `LocalExtractor(cfg, local_engine_id(cfg))`. There is no engine choice. The app works with an empty `.env`. The extractor is built once in `create_app`.
 
 ## 7. Layout: line grouping (`layout.py`)
 
@@ -303,7 +296,7 @@ def compute_grounding(values: dict, doc_text: str, source_kind: str) -> dict[str
 - Digital: for each field with non-empty `raw_text`: `squash(raw_text) in squash(doc_text)` where `squash` = NFKC, lowercase, remove all whitespace -> `verified` ("Verified in PDF text layer") else `not_found` ("Not found in text layer"). Field with no raw_text -> `empty`.
 - Edited values. An edit changes `raw_text` to a typed or ISO/normalized string that is not what the page prints (the page prints `14 Mar 2026` and `1,368.00`, the edit stores `2026-03-14` and `1368.00`). Rules: (a) `/api/validate` applies an edit only if the submitted value differs from the current `value` (text, date) or `normalized` (money); an unchanged field keeps its original `raw_text`, `readability` and `source_quote` (section 15), so re-sending every field never degrades grounding. (b) For a field whose `raw_text` is not the extracted original (flag `edited: true` kept in `final_values_json._edited[field]`), grounding tries these candidates and is `verified` if **any** `squash(candidate)` is in `squash(doc_text)`: the typed text itself; for dates: ISO, `DD Mon YYYY`, `DD Month YYYY`, `Mon DD, YYYY`, `DD/MM/YYYY`, `DD-MM-YYYY`, `DD.MM.YYYY` (zero-padded and unpadded day) rendered from the date; for money: the normalized string, the same with thousands commas (`1,368.00`), with dots as thousands and a comma decimal (`1.368,00`), and with the trailing `.00` dropped. Otherwise `not_found`. Tests `test_grounding_after_edit_date` and `test_grounding_after_edit_money` pin both.
 - `doc_text` = all page text layers joined with `\n`, stored in `invoices.doc_text` so clerk edits can be re-grounded after each validation.
-- Honesty: for local+digital the check reads the same text as the parser. It catches parser bugs only. The UI badge tooltip and README state that independence exists only with the Gemini engine.
+- Honesty: for local+digital the check reads the same text as the parser. It catches parser bugs only. The UI badge tooltip and README say so. Scans and photos are not text-verifiable.
 
 ## 10. Validation inputs
 
@@ -395,7 +388,7 @@ A clean digital PDF with no tax and no discount line: `tax_amount` and `discount
 
 ## 13. Database (`database/db.py`)
 
-Per-request connection stored on `flask.g`, closed in `teardown_appcontext`. Open with `sqlite3.connect(path, isolation_level=None, timeout=5)` (autocommit mode: Python does not open implicit transactions, so explicit `BEGIN IMMEDIATE` never fails with "cannot start a transaction within a transaction"). Single statements run in autocommit. Multi-statement writes (insert + usage, approve, reject, reset, seed, `usage_try_consume`) use a helper `with tx(conn):` that issues `BEGIN IMMEDIATE`, then `COMMIT`, or `ROLLBACK` on exception. On open: `PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON`; `row_factory = sqlite3.Row`. All SQL uses `?` parameters. The `database/` directory is created if missing. `init_db()` runs `CREATE TABLE IF NOT EXISTS` and `seed()` on every boot (inside `create_app`).
+Per-request connection stored on `flask.g`, closed in `teardown_appcontext`. Open with `sqlite3.connect(path, isolation_level=None, timeout=5)` (autocommit mode: Python does not open implicit transactions, so explicit `BEGIN IMMEDIATE` never fails with "cannot start a transaction within a transaction"). Single statements run in autocommit. Multi-statement writes (approve, reject, reset, seed, the validate write) use a helper `with tx(conn):` that issues `BEGIN IMMEDIATE`, then `COMMIT`, or `ROLLBACK` on exception. On open: `PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON`; `row_factory = sqlite3.Row`. All SQL uses `?` parameters. The `database/` directory is created if missing. `init_db()` runs `CREATE TABLE IF NOT EXISTS` and `seed()` on every boot (inside `create_app`).
 
 ```sql
 CREATE TABLE IF NOT EXISTS invoices (
@@ -426,8 +419,6 @@ CREATE INDEX IF NOT EXISTS ix_inv_session ON invoices(session_id);
 CREATE TABLE IF NOT EXISTS extraction_cache (
   file_hash TEXT NOT NULL, engine_id TEXT NOT NULL, json TEXT NOT NULL, created_at TEXT NOT NULL,
   PRIMARY KEY (file_hash, engine_id));
-CREATE TABLE IF NOT EXISTS daily_usage (day TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS session_usage (session_id TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);
 ```
 Timestamps are UTC ISO-8601 with `Z`. Money and dates in the ledger columns are normalized text (`"1368.00"`, `"2026-03-14"`). Columns `vendor_name ... total_amount, currency` are refreshed from the values on every validate, so duplicate checks see clerk edits.
 
@@ -437,7 +428,7 @@ Seed (delete rows with `session_id='SEED'`, then insert; `status='paid'`, `verdi
 3. Civic Print & Signage Ltd, `GB 555 0101 77`, `INV-7714`, `2026-02-20`, `2210.40`, GBP.
 Test invoices must avoid colliding with these in a way not intended (vendor names, amounts in section 16).
 
-Repository functions: `insert_invoice(conn, row: dict)`, `get_invoice(conn, id, session_id)` (returns `None` unless `session_id` matches; SEED is never returned), `update_working(conn, id, values, result, ctx_json)`, `ledger_rows(conn, session_id)`, `cache_get/cache_put`, `approve(conn, id, ...)`, `reject(conn, id, ...)`, `delete_session(conn, session_id) -> (rows, files)`, `usage_*` (Gemini only). Approve and reject run inside `with tx(conn):`, re-read the row, and require `status='pending'` (otherwise `409 NOT_PENDING`). Cache JSON is `raw_ai_json`; cache hits are stored per file hash and contain no session data.
+Repository functions: `insert_invoice(conn, row: dict)`, `get_invoice(conn, id, session_id)` (returns `None` unless `session_id` matches; SEED is never returned), `update_working(conn, id, ...) -> bool` (updates only a `pending` row; False means it was already decided, the route answers `409 NOT_PENDING`), `ledger_rows(conn, session_id)`, `cache_get/cache_put`, `approve(conn, id, ...)`, `reject(conn, id, ...)`, `delete_session(conn, session_id) -> (rows, files)`. Approve and reject run inside `with tx(conn):`, re-read the row, and require `status='pending'` (otherwise `409 NOT_PENDING`). Cache JSON is `raw_ai_json`; cache hits are stored per file hash and contain no session data.
 
 ## 14. Sessions, rate limiting, security
 - `before_request`: `had = "sid" in session`; if not, `session["sid"] = uuid4().hex`. Flask signed cookie: `SESSION_COOKIE_SAMESITE="Lax"`, `HTTPONLY=True`, `SECURE` true when `request.is_secure`/Render (`SESSION_COOKIE_SECURE = cfg.TRUST_PROXY`), non-permanent. `SECRET_KEY` from env; without it a random per-boot key logs a WARNING (sessions reset on restart).
@@ -507,7 +498,7 @@ Approve procedure: load row (pending), recompute `evaluate` from stored values, 
 
 Export JSON: `{"export_version":1,"invoice_id","status","verdict","engine_id","reviewer_name","approved_at","override_note","source":{"file_hash","source_kind","replayed"},"values":<final values>,"edit_diff":{...},"validation_snapshot":{...},"notice":"This tool does not trigger payment."}`.
 
-Reset: delete the visitor's rows, their upload files (best effort, failures logged at WARNING), and `session_usage`. SEED and `extraction_cache` are untouched.
+Reset: delete the visitor's rows, their upload files (best effort, failures logged at WARNING). SEED and `extraction_cache` are untouched.
 
 Sample replay (`sample_service.replay(key, session_id)`): `test_invoices/recordings/<NN>.json` produced by `tools/record_samples.py` (a real `LocalExtractor` run over the generated sample file; never hand-written; if any were hand-written the label must read "synthetic fixture"). Recording: `{"recorded_label","engine_id","generated_on","file","file_hash","source_kind","page_count","doc_text","raw_ai_json"}`. Replay copies the sample file into `UPLOAD_DIR` under a new uuid name, renders previews (no OCR), inserts a row with `replayed=1`, `as_of = generated_on`, the **real file hash** (so a second click of the same sample is a hard duplicate and turns RED, and `duplicate` is RED on the first click through the seeded Apex INV-8841), then runs grounding and the live rules. Mapping: `clean`->01, `duplicate`->02a, `math_eu`->05, `photo`->06. Why `as_of`: the sample dates are fixed at generation and would become stale after `STALE_DAYS`, which would silently change a clean sample from GREEN to AMBER. The review page shows "Evaluated as of <date> (recorded sample)". Missing recording file or sample file -> 500 `SAMPLE_UNAVAILABLE` logged at ERROR.
 
@@ -556,14 +547,14 @@ Review page (`review.js`):
 
 ## 17. eval.py
 
-`python eval.py [--engine local|gemini] [--runs 3] [--no-cache] [--only 01,05] [--out docs/eval_results.md] [--json PATH]`. Defaults: engine `local`, runs 3. `--no-cache` skips `extraction_cache` entirely (eval uses an in-memory SQLite DB, so by default it has an empty cache anyway; the flag is still honoured and printed in the header). `--engine gemini` requires `GEMINI_API_KEY`, otherwise exits 2 with a clear message; `--models` is not built (gemini model comes from `GEMINI_MODEL`).
+`python eval.py [--runs 3] [--no-cache] [--dir D] [--out PATH]`. Default runs: 3. `--no-cache` skips `extraction_cache` entirely (eval uses an in-memory SQLite DB, so by default it has an empty cache anyway; the flag is still honoured and printed in the header).
 
 Per invoice and per run: a fresh in-memory DB, `init_db()` + seed, insert each `prior` invoice as a pending ledger row built from its expected values and file hash, then `prepare` + `extract` + `compute_grounding` + `evaluate(today = manifest.generated_on)`. The OCR engine is loaded once per process.
 
 Scoring:
 - Fields (11 scalars + `line_items`): text fields compare after NFKC, casefold, whitespace removal; money fields compare `Decimal`; dates compare ISO; line items match when counts equal and every row's description (normalized as text), quantity, unit price and total match. `null` expected equals null/missing actual.
 - Verdict match (`actual == expected.verdict`) and codes check (`expected_codes ⊆ actual codes`).
-- Consistency: the sorted-key JSON of `schema` plus `candidates` is hashed per run; "deterministic" is yes only when all runs match; verdicts and issue ids must also match. Expected result for the local engine: yes. For the Gemini engine consistency may differ and is reported as measured.
+- Consistency: the sorted-key JSON of `schema` plus `candidates` is hashed per run; "deterministic" is yes only when all runs match; verdicts and issue ids must also match. Expected result: yes.
 - Output Markdown: header (engine id, runs, cache flag, `as_of`), summary table (`id | source | fields correct/12 | verdict expected | verdict actual | match | codes ok | deterministic`), field-level mismatch list (`id, field, expected, actual, raw_text, readability, ocr conf`), known-limitations list, totals (`fields correct %`, `verdicts matched n/N`). Exit code 0 normally; 1 if a verdict mismatch occurs on an invoice not marked `known_hard`; 2 for usage errors. The output is what `docs/VERIFICATION_LOG.md` is built from; the log must not state any result the eval did not produce.
 
 ## 18. Failure and fallback matrix
@@ -576,7 +567,6 @@ Scoring:
 | OCR | lock wait exceeded, engine exception, import error, deadline | recoverable | 201, fallback AMBER form (or partial pages with `PAGES_NOT_READ`) | WARNING for busy/timeout, ERROR for exception |
 | Parser | nothing recognised | recoverable | 201, fallback AMBER form | INFO |
 | Parser | unexpected exception | recoverable | 201, fallback AMBER form | ERROR with traceback |
-| Gemini engine | cap reached, 3 failed attempts | recoverable | fallback with `ENGINE_CAP`/`ENGINE_ERROR` | WARNING |
 | Cache read/write | sqlite error | recoverable | ignored, extraction continues | WARNING |
 | Preview render | exception | recoverable | review page says "Preview unavailable" | WARNING |
 | DB write (insert, approve) | `sqlite3.OperationalError` (locked after 5 s) | fatal for the request | 500 `INTERNAL`; clerk retries | ERROR |
@@ -588,9 +578,9 @@ A failure never yields GREEN (rule E1). The review page for a fallback invoice s
 
 ## 19. Testing plan
 
-Additional tests required by the design review: `test_money_re_ocr_tokens` (`TotalDueGBP1,368.00`, `EUR1.140,00`, `INV8841`, 20-digit run), `test_role_classification` (section 8.9 pinned labels), `test_tax_id_rules`, `test_green_missing_subtotal`, `test_missing_total_only_required_missing`, `test_field_uncertain_tax_is_amber`, `test_long_numeric_strings_do_not_crash` (validate and evaluate with 40-digit values), `test_image_prepare_is_serialised` (two threads call prepare; the observed concurrent decode count never exceeds 1), `test_tax_id_merged_cells`, `test_image_pixel_guard` (a 9000x9000 PNG and a 25.1 MP image are `CORRUPT_FILE`; a 6500x6500 JPEG-sized image in the 1x-2x range is also rejected), `test_pdf_huge_mediabox` (100 inch page -> `CORRUPT_FILE`; 50 inch page renders with long side at most `MAX_RENDER_SIDE_PX`), `test_encrypted_pdf_maps_to_encrypted`, `test_truncated_ocr_not_cached` (fake extractor with `pages_read < pages_total`), `test_get_extractor_selection` (engine `gemini` without key returns local), `test_gemini_caps_and_retry` (mocked), `test_partial_text_layer`, `test_edit_unchanged_field_keeps_raw_text`, `test_grounding_after_edit_date/money`, `test_red_*_edited_still_needs_override`, `test_upload_file_cap`, and `tests/test_ocr_coords.py` (section 8.14). A concurrent `/healthz` check during an OCR run is a manual verification item recorded in VERIFICATION_LOG (whether threads stay responsive is UNVERIFIED until run).
+Additional tests required by the design review: `test_money_re_ocr_tokens` (`TotalDueGBP1,368.00`, `EUR1.140,00`, `INV8841`, 20-digit run), `test_role_classification` (section 8.9 pinned labels), `test_tax_id_rules`, `test_green_missing_subtotal`, `test_missing_total_only_required_missing`, `test_field_uncertain_tax_is_amber`, `test_long_numeric_strings_do_not_crash` (validate and evaluate with 40-digit values), `test_image_prepare_is_serialised` (two threads call prepare; the observed concurrent decode count never exceeds 1), `test_tax_id_merged_cells`, `test_image_pixel_guard` (a 9000x9000 PNG and a 25.1 MP image are `CORRUPT_FILE`; a 6500x6500 JPEG-sized image in the 1x-2x range is also rejected), `test_pdf_huge_mediabox` (100 inch page -> `CORRUPT_FILE`; 50 inch page renders with long side at most `MAX_RENDER_SIDE_PX`), `test_encrypted_pdf_maps_to_encrypted`, `test_truncated_ocr_not_cached` (fake extractor with `pages_read < pages_total`), `test_get_extractor_returns_the_local_extractor`, `test_partial_text_layer`, `test_edit_unchanged_field_keeps_raw_text`, `test_grounding_after_edit_date/money`, `test_red_*_edited_still_needs_override`, `test_upload_file_cap`, and `tests/test_ocr_coords.py` (section 8.14). A concurrent `/healthz` check during an OCR run is a manual verification item recorded in VERIFICATION_LOG (whether threads stay responsive is UNVERIFIED until run).
 
-Unit tests (pure, fast): `tests/test_parsers.py` (every brief case, `money_or_zero`, quantity `0.125`, ROUND_HALF_UP, ambiguity), `test_duplicates.py` (all brief cases plus soft within/beyond 14 days, rejected ignored, self excluded), `test_validation.py` (each code, GREEN regression, scan cannot be GREEN, fallback cannot be GREEN, guard, approve_gate for GREEN/AMBER/RED, `today` injected), `test_layout.py` (line grouping with synthetic words and tilted boxes, deskew, space-less labels), `test_local_parser.py` (parser on hand-built `Line` lists: labels with dropped spaces, header-over-value, competing totals, ambiguous date, EU numbers, tier choice, discount sign, multiple tax lines, title full-match, regex fallback line items), `test_grounding.py`, `test_gemini_extractor.py` (mocked client: retry 1/2/4 s with sleep patched, caps, schema parse failure -> fallback).
+Unit tests (pure, fast): `tests/test_parsers.py` (every brief case, `money_or_zero`, quantity `0.125`, ROUND_HALF_UP, ambiguity), `test_duplicates.py` (all brief cases plus soft within/beyond 14 days, rejected ignored, self excluded), `test_validation.py` (each code, GREEN regression, scan cannot be GREEN, fallback cannot be GREEN, guard, approve_gate for GREEN/AMBER/RED, `today` injected), `test_layout.py` (line grouping with synthetic words and tilted boxes, deskew, space-less labels), `test_local_parser.py` (parser on hand-built `Line` lists: labels with dropped spaces, header-over-value, competing totals, ambiguous date, EU numbers, tier choice, discount sign, multiple tax lines, title full-match, regex fallback line items), `test_grounding.py`.
 Integration tests (reportlab dev dependency, temp dir): generate the test invoices once per session fixture with `--today 2026-11-28`; `LocalExtractor` on each digital PDF compared with expected; end-to-end 01 reaches GREEN; 02a/03 RED; 04 GREEN; 05/08b/09 AMBER; `test_app.py` with Flask test client and a temp DB: upload fallback (corrupt bytes -> 201 fallback AMBER), HEIC 415, oversize 413, too many pages 422, sample replay twice -> second RED, `/api/validate` edit clears issue, invalid edit 422, approve without acks 409, approve with acks 200, export before/after approval, reject, reset deletes only own rows, session isolation (second client sees SEED but not first client's rows), rate limit 429. OCR-dependent tests (06, 07) are marked `@pytest.mark.ocr` and run in the normal suite (RapidOCR is a hard dependency); they assert verdict AMBER and that the extraction returned without error, not exact text. Mark them skippable with `-m "not ocr"`.
 
 ## 20. Resolved ambiguities and departures from the brief (log in DECISIONS.md)
@@ -621,7 +611,7 @@ Integration tests (reportlab dev dependency, temp dir): generate the test invoic
 24. Image memory: `MAX_IMAGE_PIXELS` 25 MP, JPEG `draft()`, image decode serialised with a semaphore.
 
 ## 21. Not built (go to README "next steps")
-Second-read agreement for scans (GREEN on scans), supervisor modal, CSV export, keep-alive pinger, live Gemini validation (UNVERIFIED, mocked only), automatic handwriting detection, global ledger across clerks, multi-currency PO threshold, multiple tax-line summing.
+Second-read agreement for scans (GREEN on scans), supervisor modal, CSV export, keep-alive pinger, automatic handwriting detection, global ledger across clerks, multi-currency PO threshold, multiple tax-line summing.
 
 ## 22. Unverified assumptions (carried into README Known limits and the final report)
 - gunicorn `--timeout 120` with `--threads 4` (`gthread` worker) is a worker heartbeat, not a per-request limit; Render's proxy request limit is undocumented here. Request time is bounded by `OCR_DEADLINE_SECONDS`, not by these.
@@ -629,9 +619,8 @@ Second-read agreement for scans (GREEN on scans), supervisor modal, CSV export, 
 - `onnxruntime` releasing the GIL during inference (threads stay responsive) is untested until a concurrent `/healthz` check is run.
 - Peak memory when one request's OCR overlaps another's image prepare (serialised prepare, 25 MP cap, JPEG draft) is UNMEASURED on Render.
 - Whether `pip install pymupdf` pulls `pymupdf4llm`/`pymupdf-layout`: settled at pinning time.
-- `gemini-3.8-flash` model ID and the whole Gemini engine: UNVERIFIED, mocked tests only.
 
-## 23. Responses to the design review (`.agents/tasks/design-review.md`)
+## 23. Responses to the design review (review notes were workflow scratch files and are not kept in the repo)
 All 26 findings of the first review are addressed; none is backlogged or ignored. Second-review responses are at the end of this section.
 1. Addressed: `PYTHON_VERSION=3.12.1`, exact `render.yaml` with uninstall then force-reinstall headless build command, `==` pinning rule (sections 1, 3).
 2. Addressed: pixel check before decode, warning turned into error, PDF dpi computed from `page.rect` before rendering, 60 inch cap, `MAX_RENDER_SIDE_PX` (section 5).

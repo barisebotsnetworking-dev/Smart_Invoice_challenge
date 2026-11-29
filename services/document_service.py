@@ -34,7 +34,6 @@ FALLBACK_MESSAGES = {
     "OCR_TIMEOUT": "Reading took too long. Enter the values by hand.",
     "OCR_BUSY": "The reader is busy with another invoice. Try again in a minute or enter the values by hand.",
     "NOTHING_FOUND": "No invoice fields were recognised. Enter the values by hand.",
-    "ENGINE_CAP": "The optional AI reader's usage limit was reached. Enter the values by hand.",
     "ENGINE_ERROR": "The reader failed unexpectedly. Enter the values by hand.",
 }
 
@@ -228,7 +227,7 @@ def compute_grounding(values: dict, doc_text: str, source_kind: str) -> Dict[str
     """verified | not_found | not_verifiable | empty for the four required fields.
 
     Honesty: for the local engine on a digital PDF this reads the same text the parser read, so it catches
-    parser bugs only. Independence exists only for the Gemini engine.
+    parser bugs only. Scans and photos are not text-verifiable.
     """
     if source_kind != "digital_pdf":
         return {k: "not_verifiable" for k in GROUND_FIELDS}

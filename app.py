@@ -26,7 +26,7 @@ from services.document_service import (GateError, PrepareError, compute_groundin
                                        extract_document, gate, prepare, save_previews)
 from services.edits import DATE_FIELDS, MONEY_FIELDS, TEXT_FIELDS, apply_edits
 from services.extractors import get_extractor
-from services.extractors.base import ExtractionError, ExtractionResult
+from services.extractors.base import ExtractionResult
 from services.parsers import parse_normalized
 from services.schemas import InvoiceExtractionSchema
 from services.validation_service import ValidationContext, approve_gate, evaluate
@@ -75,10 +75,10 @@ class RateLimiter:
 
 
 class CachingExtractor:
-    """Wraps the real extractor with the (file_hash, engine_id) cache and, for Gemini only, the usage caps."""
+    """Wraps the real extractor with the (file_hash, engine_id) cache."""
 
-    def __init__(self, inner, conn, cfg, session_id: str, today: date):
-        self.inner, self.conn, self.cfg, self.session_id, self.today = inner, conn, cfg, session_id, today
+    def __init__(self, inner, conn):
+        self.inner, self.conn = inner, conn
         self.engine_id = inner.engine_id
 
     def extract(self, doc) -> ExtractionResult:
@@ -91,10 +91,6 @@ class CachingExtractor:
             return ExtractionResult(schema=InvoiceExtractionSchema.model_validate(hit["schema"]),
                                     engine_id=self.engine_id, candidates=hit.get("candidates") or {},
                                     meta=hit.get("meta") or {})
-        if self.engine_id.startswith("gemini"):
-            if not db.usage_try_consume(self.conn, self.today.isoformat(), self.session_id,
-                                        self.cfg.DAILY_LIVE_CAP, self.cfg.SESSION_LIVE_CAP):
-                raise ExtractionError("ENGINE_CAP")
         res = self.inner.extract(doc)
         if res.meta.get("pages_read") == res.meta.get("pages_total"):  # truncated reads are never cached
             try:
@@ -299,7 +295,8 @@ def create_app(cfg=None, *, extractor=None, today_fn: Optional[Callable[[], date
                    recorded_label: Optional[str] = None) -> dict:
         row = {
             "id": invoice_id, "session_id": session_id, "file_hash": file_hash, "status": "pending",
-            "model_used": engine_id, "raw_ai_json": json.dumps(raw_ai), "final_values_json": json.dumps(values),
+            "model_used": engine_id,  # column name kept; it stores the engine id
+            "raw_ai_json": json.dumps(raw_ai), "final_values_json": json.dumps(values),
             "source_kind": source_kind, "fallback": int(fallback), "fallback_reason": fallback_reason,
             "replayed": int(replayed), "as_of": as_of, "recorded_label": recorded_label,
             "candidates_json": json.dumps(candidates), "doc_text": doc_text, "page_count": page_count,
@@ -383,7 +380,7 @@ def create_app(cfg=None, *, extractor=None, today_fn: Optional[Callable[[], date
         raw = f.read()
         c = conn()
         invoice_id = uuid.uuid4().hex
-        extractor_ = CachingExtractor(svc.extractor, c, cfg, sid(), svc.today_fn())
+        extractor_ = CachingExtractor(svc.extractor, c)
         try:
             out = extract_document(raw, cfg, extractor_)
         except GateError as e:
@@ -460,10 +457,12 @@ def create_app(cfg=None, *, extractor=None, today_fn: Optional[Callable[[], date
         c = conn()
         result, ctx, decision = evaluate_values(c, row, values, ack, note)
         with db.tx(c):
-            db.update_working(c, row["id"], values_json=json.dumps(values), verdict=result.verdict,
-                              snapshot_json=json.dumps({"verdict": result.verdict,
-                                                        "issues": [i.to_dict() for i in result.issues]}),
-                              ledger=ledger_columns(values))
+            saved = db.update_working(c, row["id"], values_json=json.dumps(values), verdict=result.verdict,
+                                      snapshot_json=json.dumps({"verdict": result.verdict,
+                                                                "issues": [i.to_dict() for i in result.issues]}),
+                                      ledger=ledger_columns(values))
+        if not saved:  # an approve or reject committed between the status check and the write
+            raise ApiError(409, "NOT_PENDING", "This invoice has already been decided.")
         row["final_values_json"] = json.dumps(values)
         return jsonify(state_of(row, values, result, ctx, decision))
 

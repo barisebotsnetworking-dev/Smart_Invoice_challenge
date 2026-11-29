@@ -18,7 +18,7 @@ FALLBACK_TEXT = {
     "CORRUPT_FILE": "the file could not be opened", "ENCRYPTED_PDF": "the PDF is password-protected",
     "OCR_UNAVAILABLE": "text recognition is not available", "OCR_FAILED": "text recognition failed",
     "OCR_TIMEOUT": "reading took too long", "OCR_BUSY": "the reader was busy",
-    "NOTHING_FOUND": "no invoice fields were recognised", "ENGINE_CAP": "the AI reader's usage limit was reached",
+    "NOTHING_FOUND": "no invoice fields were recognised",
     "ENGINE_ERROR": "the reader failed",
 }
 

@@ -64,10 +64,9 @@ Earlier runs of the same pipeline (recorded in `docs/DECISIONS.md`, D4) showed t
 - A label inside an already-read value (`PO Number: PO-4471` matched the PO label a second time) made invoice 01 AMBER. Labels that start inside a consumed value are now skipped.
 - The vendor tax ID could be taken from the customer block on 01. Customer-labelled and below-"Bill To" hits are now dropped.
 
-Nothing was changed in this final eval run. No fix was made for items 1 to 3 above: item 1 is correct flagging of an ambiguous document, and items 2 and 3 are OCR limits that the rules already route to a human.
+Nothing was changed in this final eval run. I ran it again after removing the unused optional reader and fixing the edit/approve race (`docs/DECISIONS.md` D8): `docs/eval_output.md` came out byte-identical, with the same verdicts, field counts and timings. No fix was made for items 1 to 3 above: item 1 is correct flagging of an ambiguous document, and items 2 and 3 are OCR limits that the rules already route to a human.
 
 ## Not checked
 
 - Real phone photos, real scans and real council invoices. <!-- USER: add after replacing 06 and 07 -->
-- The optional Gemini engine against the live API (no key). Comparison with it: <!-- USER: add if you obtain a key -->
 - Behaviour in a browser and on Render.

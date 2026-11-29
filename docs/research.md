@@ -66,24 +66,9 @@ Verified on a reportlab-generated PDF:
 
 Docs: [PyMuPDF text recipes](https://pymupdf.readthedocs.io/en/latest/recipes-text.html), [word tuple layout](https://github.com/pymupdf/PyMuPDF-Utilities/blob/master/textbox-extraction/readme.md).
 
-## 3. Gemini (optional engine only)
+## 3. Cloud LLM reader
 
-- Gemini 2.5 Flash and 2.5 Pro stop being accessible on 1 Dec 2026 and are rerouted ([Google AI forum post](https://discuss.ai.google.dev/t/does-existing-gemini-2-5-flash-access-survive-a-billing-account-change/201155/3)). Do not use `gemini-2.5-flash`.
-- The [Gemini API changelog](https://ai.google.dev/gemini-api/docs/changelog) says `gemini-3.5-flash` is deprecated and routed to `gemini-3.6-flash`.
-- `gemini-3.8-flash` is the current Flash model ID, with no preview suffix, released 2 Sep 2026, according to a [third-party write-up](https://apidog.com/jp/blog/how-to-use-gemini-3-8-flash-api/) and Google's own [model page listing](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash). I could not read Google's live model table (it is JavaScript-rendered and redirects to aistudio.google.com), so this ID is not confirmed against a list call. It is used as the default for `GEMINI_MODEL` and is configurable.
-- SDK: `google-genai` 3.6.1 installed; `types.GenerateContentConfig` has `response_mime_type`, `response_schema` and `response_json_schema`. Structured output pattern from the [Gemini structured output docs](https://ai.google.dev/gemini-api/docs/generate-content/structured-output) (marked "legacy" generateContent page; a newer Interactions API exists, not used):
-```python
-from google import genai
-from google.genai import types
-client = genai.Client(api_key=KEY)
-resp = client.models.generate_content(
-    model=GEMINI_MODEL,
-    contents=[types.Part.from_bytes(data=png_bytes, mime_type="image/png"), PROMPT],
-    config=types.GenerateContentConfig(response_mime_type="application/json",
-                                       response_schema=InvoiceExtractionSchema))
-data = InvoiceExtractionSchema.model_validate_json(resp.text)
-```
-- Status: UNVERIFIED. No API key exists, so this path can only be tested with a mocked client. Retries on 429/5xx are our own code.
+Not used. A cloud LLM reader was considered and dropped, so no API key is needed and no invoice leaves the server (see `docs/DECISIONS.md` D1).
 
 ## 4. Render free tier and gunicorn
 
@@ -102,6 +87,6 @@ Facts (sources: [Render article](https://render.com/articles/from-side-project-t
 
 ## 5. Install summary
 
-Direct install order used: `rapidocr-onnxruntime pymupdf pillow psutil` first (the combined command exited 1 because the pip upgrade output was last in a tail; a retry of `rapidocr-onnxruntime` alone succeeded), then `flask pydantic python-dotenv gunicorn pytest reportlab google-genai psutil`, then swap `opencv-python` for `opencv-python-headless`.
+Direct install order used: `rapidocr-onnxruntime pymupdf pillow psutil` first (the combined command exited 1 because the pip upgrade output was last in a tail; a retry of `rapidocr-onnxruntime` alone succeeded), then `flask pydantic python-dotenv gunicorn pytest reportlab psutil`, then swap `opencv-python` for `opencv-python-headless`.
 
-Installed versions: Flask 3.1.3, gunicorn 27.0.1, numpy 2.5.5, onnxruntime 1.32.0, opencv-python-headless 5.1.0.95, Pillow 13.0.0, pydantic 2.14.4, pymupdf 2.2, rapidocr-onnxruntime 1.4.4, pytest 9.2.0, python-dotenv 1.2.4, reportlab 5.1.2, google-genai 3.6.1, psutil 7.2.2. Requirements stay unpinned until tests pass.
+Installed versions: Flask 3.1.3, gunicorn 27.0.1, numpy 2.5.5, onnxruntime 1.32.0, opencv-python-headless 5.1.0.95, Pillow 13.0.0, pydantic 2.14.4, pymupdf 2.2, rapidocr-onnxruntime 1.4.4, pytest 9.2.0, python-dotenv 1.2.4, reportlab 5.1.2, psutil 7.2.2. Requirements stay unpinned until tests pass.

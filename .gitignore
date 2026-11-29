@@ -8,3 +8,5 @@ __pycache__/
 *.db-shm
 uploads/
 .pytest_cache/
+.agents/
+.wf_scratch/

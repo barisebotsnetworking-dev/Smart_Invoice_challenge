@@ -16,7 +16,7 @@
     not_verifiable: ["Not text-verifiable (scan/photo)", "bg-secondary"],
     empty: ["Nothing to verify", "bg-light text-dark"]
   };
-  var GROUND_TIP = "For the local engine the PDF text layer is the same text the parser read, so this check only catches parser bugs. It is independent only for the optional Gemini engine.";
+  var GROUND_TIP = "For digital PDFs the PDF text layer is the same text the parser read, so this check only catches parser bugs. Scans and photos cannot be checked this way.";
   var BANNER = {
     GREEN: ["verdict-green", "Safe to approve"], AMBER: ["verdict-amber", "Needs a human look"],
     RED: ["verdict-red", "Do not pay: critical hold"]

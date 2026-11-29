@@ -28,13 +28,6 @@ class Config:
     # Random per-boot fallback: sessions reset on restart unless SECRET_KEY is set.
     SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
-    # local (default) | gemini | auto (gemini only if GEMINI_API_KEY is present)
-    EXTRACTION_ENGINE = (os.getenv("EXTRACTION_ENGINE") or "local").strip().lower()
-    GEMINI_API_KEY = (os.getenv("GEMINI_API_KEY") or "").strip()
-    GEMINI_MODEL = (os.getenv("GEMINI_MODEL") or "gemini-3.8-flash").strip()
-    DAILY_LIVE_CAP = _int("DAILY_LIVE_CAP", 50)      # Gemini engine only
-    SESSION_LIVE_CAP = _int("SESSION_LIVE_CAP", 8)   # Gemini engine only
-
     PO_THRESHOLD = _decimal("PO_THRESHOLD", "500.00")
     STALE_DAYS = _int("STALE_DAYS", 180)
 

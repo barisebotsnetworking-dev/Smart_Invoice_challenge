@@ -547,40 +547,17 @@ class FakeDoc:
     file_hash = "h1"
 
 
-def test_caching_extractor_gemini_caps_and_cache(tmp_path):
+def test_caching_extractor_reuses_cached_result(tmp_path):
     from app import CachingExtractor
-    from services.extractors.base import ExtractionError
 
     path = str(tmp_path / "c.db")
     db.init_db(path)
     conn = db.connect(path)
-    cfg = type("C", (), {"DAILY_LIVE_CAP": 3, "SESSION_LIVE_CAP": 2})
-    inner = FakeInner("gemini-test")
-    ce = CachingExtractor(inner, conn, cfg, "s1", date(2026, 11, 28))
+    inner = FakeInner("local-rules-v1")
+    ce = CachingExtractor(inner, conn)
     ce.extract(FakeDoc())
-    ce.extract(FakeDoc())  # same hash: cache hit, no second model call and no usage
+    ce.extract(FakeDoc())  # same hash and engine: cache hit, no second extraction
     assert inner.calls == 1
-    d2 = type("D", (), {"file_hash": "h2"})
-    ce.extract(d2)
-    d3 = type("D", (), {"file_hash": "h3"})
-    with pytest.raises(ExtractionError) as e:  # session cap (2) reached
-        ce.extract(d3)
-    assert e.value.code == "ENGINE_CAP" and inner.calls == 2
-    other = CachingExtractor(FakeInner("gemini-test"), conn, cfg, "s2", date(2026, 11, 28))
-    other.extract(d3)  # daily 3 of 3 now used
-    with pytest.raises(ExtractionError):
-        other.extract(type("D", (), {"file_hash": "h4"}))
-
-
-def test_local_engine_does_not_touch_usage_counters(tmp_path):
-    from app import CachingExtractor
-
-    path = str(tmp_path / "c.db")
-    db.init_db(path)
-    conn = db.connect(path)
-    cfg = type("C", (), {"DAILY_LIVE_CAP": 0, "SESSION_LIVE_CAP": 0})
-    CachingExtractor(FakeInner("local-rules-v1"), conn, cfg, "s1", TODAY).extract(FakeDoc())
-    assert conn.execute("SELECT COUNT(*) FROM daily_usage").fetchone()[0] == 0
 
 
 def test_truncated_ocr_result_is_not_cached(tmp_path):
@@ -589,9 +566,8 @@ def test_truncated_ocr_result_is_not_cached(tmp_path):
     path = str(tmp_path / "c.db")
     db.init_db(path)
     conn = db.connect(path)
-    cfg = type("C", (), {"DAILY_LIVE_CAP": 1, "SESSION_LIVE_CAP": 1})
     inner = FakeInner("local-rules-v1", pages_read=1, pages_total=3)
-    CachingExtractor(inner, conn, cfg, "s", TODAY).extract(FakeDoc())
+    CachingExtractor(inner, conn).extract(FakeDoc())
     assert db.cache_get(conn, "h1", "local-rules-v1") is None
 
 
@@ -612,9 +588,56 @@ def test_db_seed_is_rewritten_each_boot_and_never_returned(tmp_path):
     assert len(ledger) == 3 and {r["session_id"] for r in ledger} == {"SEED"}
 
 
-def test_empty_env_default_engine_is_local(monkeypatch):
+def test_empty_env_default_engine_is_local():
     from services.extractors import get_extractor
 
-    monkeypatch.setattr(Config, "EXTRACTION_ENGINE", "local")
-    monkeypatch.setattr(Config, "GEMINI_API_KEY", "")
     assert get_extractor(Config).engine_id.startswith("local-rules-v")
+
+
+def _insert_pending(conn, session_id="visitor"):
+    values = json.dumps({"vendor_name": {"value": "Acme Ltd"}})
+    db.insert_invoice(conn, {
+        "id": "a" * 32, "session_id": session_id, "file_hash": "fh", "status": "pending", "verdict": "GREEN",
+        "final_values_json": values, "validation_snapshot_json": "{}", "source_kind": "digital_pdf",
+        "fallback": 0, "created_at": db.now_iso()})
+    return "a" * 32
+
+
+def test_update_working_refuses_a_non_pending_row(tmp_path):
+    path = str(tmp_path / "u.db")
+    db.init_db(path)
+    conn = db.connect(path)
+    inv = _insert_pending(conn)
+    ledger = {"vendor_name": "Other Ltd"}
+    assert db.update_working(conn, inv, values_json='{"x": 1}', verdict="AMBER", snapshot_json="{}", ledger=ledger)
+    assert db.approve(conn, inv, "visitor", reviewer_name="A", override_note=None, edit_diff_json="{}",
+                      snapshot_json="{}", values_json='{"x": 1}', verdict="AMBER")
+    assert not db.update_working(conn, inv, values_json='{"x": 2}', verdict="RED", snapshot_json="{}",
+                                 ledger={"vendor_name": "Changed Ltd"})
+    row = conn.execute("SELECT final_values_json, verdict, vendor_name FROM invoices WHERE id = ?", (inv,)).fetchone()
+    assert (row["final_values_json"], row["verdict"], row["vendor_name"]) == ('{"x": 1}', "AMBER", "Other Ltd")
+
+
+def test_edit_that_races_with_approve_cannot_overwrite_the_approved_record(client, cfg, invoices_dir, manifest,
+                                                                          monkeypatch):
+    import app as app_module
+
+    s = upload(client, pdf_bytes(invoices_dir, manifest, "01")).get_json()
+    assert s["verdict"] == "GREEN"
+    real_apply = app_module.apply_edits
+
+    def approve_in_between(values, edits):
+        # a second request approves after /api/validate checked the status and before it writes
+        other = db.connect(cfg.DATABASE_PATH)
+        sid = other.execute("SELECT session_id FROM invoices WHERE id = ?", (s["id"],)).fetchone()["session_id"]
+        assert db.approve(other, s["id"], sid, reviewer_name="Other Clerk", override_note=None, edit_diff_json="{}",
+                          snapshot_json="{}", values_json=json.dumps(values), verdict="GREEN")
+        other.close()
+        return real_apply(values, edits)
+
+    monkeypatch.setattr(app_module, "apply_edits", approve_in_between)
+    r = validate(client, s["id"], {"vendor_name": {"value": "Someone Else Ltd"}})
+    assert r.status_code == 409 and r.get_json()["error"]["code"] == "NOT_PENDING"
+    body = client.get(f"/api/invoices/{s['id']}/export").get_json()
+    assert body["status"] == "approved" and body["verdict"] == "GREEN" and body["reviewer_name"] == "Other Clerk"
+    assert body["values"]["vendor_name"]["value"] == "Brightwater Stationery Ltd"

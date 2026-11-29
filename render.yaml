@@ -1,4 +1,4 @@
-﻿services:
+services:
   - type: web
     name: smartinvoice
     runtime: python
@@ -11,6 +11,5 @@
     envVars:
       - {key: PYTHON_VERSION, value: 3.12.1}
       - {key: TRUST_PROXY, value: "1"}
-      - {key: EXTRACTION_ENGINE, value: local}
       - {key: SECRET_KEY, generateValue: true}
 
