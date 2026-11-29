@@ -1,0 +1,42 @@
+{
+  "id": "L1_jpg",
+  "file": "L1.jpg",
+  "source": "synthetic_scan",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Thornbury Highways Supplies Ltd",
+    "vendor_tax_id": "GB 318 4420 66",
+    "invoice_number": "INV-60417",
+    "po_number": "PO-8123",
+    "invoice_date": "2026-11-16",
+    "due_date": "2026-12-16",
+    "currency": "GBP",
+    "subtotal": "437.00",
+    "tax_amount": "87.40",
+    "discount_amount": null,
+    "total_amount": "524.40"
+  },
+  "line_items": [
+    {
+      "description": "Grit salt, 25kg bag",
+      "quantity": "40",
+      "unit_price": "6.50",
+      "line_total": "260.00"
+    },
+    {
+      "description": "Hi-vis jacket, class 3",
+      "quantity": "12",
+      "unit_price": "14.75",
+      "line_total": "177.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "AMBER",
+  "expected_codes": [
+    "NOT_TEXT_VERIFIABLE"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "Clean, balanced, PO present, VAT line. Scan or photo of the PDF: the app caps images at AMBER.",
+  "generated_on": "2026-11-28"
+}

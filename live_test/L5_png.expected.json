@@ -1,0 +1,43 @@
+{
+  "id": "L5_png",
+  "file": "L5.png",
+  "source": "synthetic_scan",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Fenwick Play Equipment Ltd",
+    "vendor_tax_id": "GB 215 7743 90",
+    "invoice_number": "FPE-1042",
+    "po_number": null,
+    "invoice_date": "2026-11-23",
+    "due_date": "2026-12-23",
+    "currency": "GBP",
+    "subtotal": "650.00",
+    "tax_amount": null,
+    "discount_amount": null,
+    "total_amount": "650.00"
+  },
+  "line_items": [
+    {
+      "description": "Playground surface repair",
+      "quantity": "1",
+      "unit_price": "450.00",
+      "line_total": "450.00"
+    },
+    {
+      "description": "Safety signage",
+      "quantity": "4",
+      "unit_price": "50.00",
+      "line_total": "200.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "AMBER",
+  "expected_codes": [
+    "PO_MISSING",
+    "NOT_TEXT_VERIFIABLE"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "Total 650.00 is above 500.00 and there is no PO number. Scan or photo of the PDF: the app caps images at AMBER.",
+  "generated_on": "2026-11-28"
+}

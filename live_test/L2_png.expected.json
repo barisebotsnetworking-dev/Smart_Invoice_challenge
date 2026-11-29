@@ -1,0 +1,42 @@
+{
+  "id": "L2_png",
+  "file": "L2.png",
+  "source": "synthetic_scan",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Marlow Cleaning Products Ltd",
+    "vendor_tax_id": "GB 472 9035 18",
+    "invoice_number": "MCP-2209",
+    "po_number": "PO-8140",
+    "invoice_date": "2026-11-19",
+    "due_date": "2026-12-19",
+    "currency": "GBP",
+    "subtotal": "375.00",
+    "tax_amount": null,
+    "discount_amount": null,
+    "total_amount": "375.00"
+  },
+  "line_items": [
+    {
+      "description": "Bin liners, roll of 100",
+      "quantity": "30",
+      "unit_price": "8.20",
+      "line_total": "246.00"
+    },
+    {
+      "description": "Hand sanitiser 5L",
+      "quantity": "6",
+      "unit_price": "21.50",
+      "line_total": "129.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "AMBER",
+  "expected_codes": [
+    "NOT_TEXT_VERIFIABLE"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "Clean, balanced, PO present, no VAT, no discount. Scan or photo of the PDF: the app caps images at AMBER.",
+  "generated_on": "2026-11-28"
+}

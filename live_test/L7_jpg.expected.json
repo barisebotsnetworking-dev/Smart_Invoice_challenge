@@ -1,0 +1,43 @@
+{
+  "id": "L7_jpg",
+  "file": "L7.jpg",
+  "source": "synthetic_scan",
+  "document_category": "statement_or_other",
+  "fields": {
+    "vendor_name": "Wexford Waste Services Ltd",
+    "vendor_tax_id": null,
+    "invoice_number": "STM-0317",
+    "po_number": null,
+    "invoice_date": "2026-11-25",
+    "due_date": null,
+    "currency": "GBP",
+    "subtotal": "1805.00",
+    "tax_amount": null,
+    "discount_amount": null,
+    "total_amount": "1805.00"
+  },
+  "line_items": [
+    {
+      "description": "Bin collections, October",
+      "quantity": "1",
+      "unit_price": "1420.00",
+      "line_total": "1420.00"
+    },
+    {
+      "description": "Bulky waste uplift",
+      "quantity": "1",
+      "unit_price": "385.00",
+      "line_total": "385.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "RED",
+  "expected_codes": [
+    "NOT_AN_INVOICE",
+    "NOT_TEXT_VERIFIABLE"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "Supplier statement, not an invoice. Scan or photo of the PDF: the app caps images at AMBER.",
+  "generated_on": "2026-11-28"
+}

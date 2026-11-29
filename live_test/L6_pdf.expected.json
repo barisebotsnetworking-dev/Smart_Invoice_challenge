@@ -1,0 +1,42 @@
+{
+  "id": "L6_pdf",
+  "file": "L6.pdf",
+  "source": "digital",
+  "document_category": "credit_note",
+  "fields": {
+    "vendor_name": "Kingsley Fleet Parts Ltd",
+    "vendor_tax_id": "GB 533 2076 41",
+    "invoice_number": "CN-5530",
+    "po_number": "PO-8101",
+    "invoice_date": "2026-11-24",
+    "due_date": "2026-12-24",
+    "currency": "GBP",
+    "subtotal": "230.00",
+    "tax_amount": "46.00",
+    "discount_amount": null,
+    "total_amount": "276.00"
+  },
+  "line_items": [
+    {
+      "description": "Brake pads, returned",
+      "quantity": "2",
+      "unit_price": "85.00",
+      "line_total": "170.00"
+    },
+    {
+      "description": "Wiper blades, returned",
+      "quantity": "1",
+      "unit_price": "60.00",
+      "line_total": "60.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "AMBER",
+  "expected_codes": [
+    "CREDIT_NOTE"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "Document is a credit note.",
+  "generated_on": "2026-11-28"
+}

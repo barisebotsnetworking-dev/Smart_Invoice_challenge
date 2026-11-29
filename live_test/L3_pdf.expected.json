@@ -1,0 +1,42 @@
+{
+  "id": "L3_pdf",
+  "file": "L3.pdf",
+  "source": "digital",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Apex Roadworks Ltd.",
+    "vendor_tax_id": "GB 123 4567 89",
+    "invoice_number": "INV-8841",
+    "po_number": "PO-2210",
+    "invoice_date": "2026-11-20",
+    "due_date": "2026-12-20",
+    "currency": "GBP",
+    "subtotal": "1140.00",
+    "tax_amount": "228.00",
+    "discount_amount": null,
+    "total_amount": "1368.00"
+  },
+  "line_items": [
+    {
+      "description": "Road resurfacing, Unit 4",
+      "quantity": "1",
+      "unit_price": "800.00",
+      "line_total": "800.00"
+    },
+    {
+      "description": "Traffic management",
+      "quantity": "1",
+      "unit_price": "340.00",
+      "line_total": "340.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "RED",
+  "expected_codes": [
+    "DUPLICATE_CONFIRMED"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "Re-typed copy of seeded paid invoice INV-8841 (same VAT number, vendor spelled with a full stop).",
+  "generated_on": "2026-11-28"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "L4_jpg",
+  "file": "L4.jpg",
+  "source": "synthetic_scan",
+  "document_category": "invoice",
+  "fields": {
+    "vendor_name": "Ashdown Groundworks Ltd",
+    "vendor_tax_id": "GB 604 1187 52",
+    "invoice_number": "AG-3318",
+    "po_number": "PO-8155",
+    "invoice_date": "2026-11-22",
+    "due_date": "2026-12-22",
+    "currency": "GBP",
+    "subtotal": "600.00",
+    "tax_amount": "120.00",
+    "discount_amount": null,
+    "total_amount": "720.00"
+  },
+  "line_items": [
+    {
+      "description": "Kerb replacement, per metre",
+      "quantity": "4",
+      "unit_price": "95.00",
+      "line_total": "380.00"
+    },
+    {
+      "description": "Drain cover, cast iron",
+      "quantity": "3",
+      "unit_price": "60.00",
+      "line_total": "180.00"
+    }
+  ],
+  "has_handwritten_notes": false,
+  "verdict": "AMBER",
+  "expected_codes": [
+    "LINE_SUM_VS_SUBTOTAL",
+    "NOT_TEXT_VERIFIABLE"
+  ],
+  "prior": [],
+  "known_hard": false,
+  "notes": "Lines add up to 560.00 but the subtotal prints 600.00. Scan or photo of the PDF: the app caps images at AMBER.",
+  "generated_on": "2026-11-28"
+}

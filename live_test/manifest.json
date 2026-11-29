@@ -1,0 +1,152 @@
+{
+  "generated_on": "2026-11-28",
+  "invoices": [
+    {
+      "id": "L1_pdf",
+      "file": "L1.pdf",
+      "expected": "L1_pdf.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "L1_png",
+      "file": "L1.png",
+      "expected": "L1_png.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L1_jpg",
+      "file": "L1.jpg",
+      "expected": "L1_jpg.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L2_pdf",
+      "file": "L2.pdf",
+      "expected": "L2_pdf.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "L2_png",
+      "file": "L2.png",
+      "expected": "L2_png.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L2_jpg",
+      "file": "L2.jpg",
+      "expected": "L2_jpg.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L3_pdf",
+      "file": "L3.pdf",
+      "expected": "L3_pdf.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "L3_png",
+      "file": "L3.png",
+      "expected": "L3_png.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L3_jpg",
+      "file": "L3.jpg",
+      "expected": "L3_jpg.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L4_pdf",
+      "file": "L4.pdf",
+      "expected": "L4_pdf.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "L4_png",
+      "file": "L4.png",
+      "expected": "L4_png.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L4_jpg",
+      "file": "L4.jpg",
+      "expected": "L4_jpg.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L5_pdf",
+      "file": "L5.pdf",
+      "expected": "L5_pdf.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "L5_png",
+      "file": "L5.png",
+      "expected": "L5_png.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L5_jpg",
+      "file": "L5.jpg",
+      "expected": "L5_jpg.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L6_pdf",
+      "file": "L6.pdf",
+      "expected": "L6_pdf.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "L6_png",
+      "file": "L6.png",
+      "expected": "L6_png.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L6_jpg",
+      "file": "L6.jpg",
+      "expected": "L6_jpg.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L7_pdf",
+      "file": "L7.pdf",
+      "expected": "L7_pdf.expected.json",
+      "prior": [],
+      "source": "digital"
+    },
+    {
+      "id": "L7_png",
+      "file": "L7.png",
+      "expected": "L7_png.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    },
+    {
+      "id": "L7_jpg",
+      "file": "L7.jpg",
+      "expected": "L7_jpg.expected.json",
+      "prior": [],
+      "source": "synthetic_scan"
+    }
+  ]
+}
