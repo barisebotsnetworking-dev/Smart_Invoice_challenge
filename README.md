@@ -201,8 +201,8 @@ Inside the product, the only AI is RapidOCR, a neural OCR model for scans and ph
 - A keep-alive ping, or a paid host with a lasting database.
 - Browser tests for the review page.
 
-## Demo: <link to a 3–5 minute video>
+## Demo: https://drive.google.com/file/d/136MfcCVvSpYb37zJBtbFrB2siE9DDYYk/view?usp=sharing
 
 <!-- USER: add link -->
 
-Live app: <!-- USER: add live URL -->
+Live app: 
